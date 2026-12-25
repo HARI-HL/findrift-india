@@ -1,0 +1,51 @@
+source,title,lexicon_label,finbert_label,finbert_conf,pos_prob,neg_prob,neu_prob,disagree,indian_terms
+ET_Stocks,"Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4%",neutral,positive,0.7441,0.7441,0.1933,0.0626,True,nifty
+ET_Stocks,Budget 2027: 10 expectations for the Indian economy and capital markets,neutral,neutral,0.864,0.1162,0.0198,0.864,False,
+ET_Stocks,Up to 72% gains in 1 month! Cyberattack wave puts these 7 cybersecurity stocks on a tear. Own any?,positive,neutral,0.615,0.1209,0.2641,0.615,True,
+ET_Stocks,Top 5 wealth destroyers of 2026 plunge up to 96% YoY: Check details,negative,neutral,0.6866,0.2757,0.0377,0.6866,True,
+ET_Stocks,Sebi proposes extending automated trading restrictions to all UPSI events,negative,neutral,0.913,0.0713,0.0157,0.913,True,sebi
+ET_Stocks,From Wall Street to India: How AI cyberattack fears sparked a rally in paper stocks,positive,positive,0.5108,0.5108,0.1585,0.3307,False,
+ET_Stocks,"IT Q3 preview: Where Motilal Oswal sees growth, margin pressure and value in tech stocks",positive,neutral,0.8841,0.094,0.0219,0.8841,True,
+ET_Stocks,Tube Investments of India among 4 stocks hitting 52-week lows; slipped up to 10% in a month,neutral,negative,0.9621,0.0283,0.9621,0.0096,True,
+ET_Stocks,"Emkay’s top stock picks for 2027: HDFC Bank, Adani Ports, 9 others with up to 37% upside potential",neutral,neutral,0.5876,0.4033,0.009,0.5876,False,
+ET_Stocks,Bosch among 3 stocks closed crossing above VWAP. Do you own any?,neutral,neutral,0.9186,0.0531,0.0283,0.9186,False,
+ET_Stocks,Eternal among 3 stocks flashing White Marubozu pattern,neutral,neutral,0.8552,0.0912,0.0536,0.8552,False,
+ET_Stocks,JBM Auto among 4 stocks flashing RSI Trending Up signal,neutral,positive,0.944,0.944,0.0258,0.0301,True,
+ET_Stocks,Positive Breakout: These 4 stocks closed above their 200-DMAs,neutral,positive,0.5514,0.5514,0.3917,0.0569,True,
+ET_Stocks,Nilesh Shah flags need for a wider investment playbook for 2027,neutral,neutral,0.6189,0.3611,0.02,0.6189,False,
+ET_Stocks,"Stock Market Highlights: Sensex settles 786 pts lower post CAS, Nifty below 25,300; TechM, BEL drop 3% each",negative,negative,0.9567,0.0324,0.9567,0.0109,False,"nifty, sensex"
+ET_Stocks,"Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns",positive,positive,0.9403,0.9403,0.0179,0.0418,False,
+ET_Stocks,Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know,negative,neutral,0.9047,0.0295,0.0658,0.9047,True,sebi
+ET_Stocks,Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month,positive,positive,0.9407,0.9407,0.024,0.0353,False,
+ET_Stocks,'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company lists on D-Street,neutral,neutral,0.8704,0.0663,0.0633,0.8704,False,
+ET_Stocks,"FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them",neutral,neutral,0.6922,0.0771,0.2307,0.6922,False,"fii, crore"
+ET_Stocks,7 solar stocks tumble up to 82% from their peaks amid PM Surya Ghar pause. Time to buy?,positive,negative,0.914,0.0356,0.914,0.0504,True,
+ET_Stocks,Looking for stock ideas for 2027? Sharekhan names 15 favourites,neutral,neutral,0.9342,0.0282,0.0377,0.9342,False,
+ET_Stocks,"Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any?",neutral,negative,0.5254,0.0941,0.5254,0.3805,True,"nifty, sensex"
+ET_Stocks,Brainbees Solutions among 8 stocks that closed below VWAP,neutral,negative,0.7425,0.0497,0.7425,0.2078,True,
+ET_Stocks,Voltas among 5 Nifty500 stocks flashing RSI Trending Up signal,neutral,positive,0.9434,0.9434,0.0318,0.0248,True,nifty
+ET_Stocks,Negative Breakout: These 7 stocks closed below their 200-DMAs,neutral,negative,0.9629,0.012,0.9629,0.0252,True,
+ET_Stocks,"Stock Market Highlights: Sensex settles 134 pts higher post CAS; Nifty above 25,500; Eternal, HUL rise up to 3%",neutral,positive,0.9422,0.9422,0.0267,0.0312,True,"nifty, sensex"
+ET_Stocks,"Mega deals to drive global M&amp;A surge into 2027, bankers say",positive,positive,0.9263,0.9263,0.0151,0.0587,False,
+ET_Stocks,"Market Trading Guide: Cyient, BEML among 4 stocks to buy on Wednesday for strong returns",positive,positive,0.9339,0.9339,0.017,0.0491,False,
+ET_Stocks,"Sebi to probe SpiceJet auditors resignation, Chairman Tuhin Kanta Pandey says",negative,negative,0.6961,0.0191,0.6961,0.2847,False,sebi
+ET_Stocks,Waaree Energies among 11 stocks that hit 52-week lows and slipped up to 22% in a month,neutral,negative,0.9706,0.0107,0.9706,0.0187,True,
+ET_Stocks,"BSE, NSE trading holidays 2027: Markets to be shut on 10 weekdays; check full list",neutral,negative,0.6459,0.0132,0.6459,0.3409,True,
+ET_Stocks,"Vedanta Aluminium announces Rs 3,400 crore share buyback; fixes December 29 as record date",positive,neutral,0.6986,0.2495,0.0518,0.6986,True,crore
+ET_Stocks,Religare picks HAL among 10 names for its 2027 portfolio. Do you own any?,neutral,neutral,0.9249,0.0572,0.0179,0.9249,False,
+ET_Stocks,"IT stocks mayhem! Infosys, Wipro, LTM tumble up to 31% in 2026. Check full list before year-end",neutral,negative,0.8544,0.0206,0.8544,0.125,True,
+ET_Stocks,Titagarh Rail Systems among 4 stocks showing RSI Trending Up. Do you own any?,neutral,positive,0.5343,0.5343,0.0353,0.4304,True,
+ET_Stocks,Bank of India among 3 Nifty 500 stocks that closed below VWAP,neutral,negative,0.6227,0.039,0.6227,0.3383,True,nifty
+ET_Stocks,​Negative Breakout: These 4 stocks closed below their 200-DMAs,neutral,negative,0.9624,0.0124,0.9624,0.0251,True,
+ET_Stocks,"Jhunjhunwala-backed Akasa Air eyes new jet order within two years, IPO by summer 2030",neutral,neutral,0.8252,0.1647,0.0101,0.8252,False,ipo
+ET_Stocks,"Sensex Today | Nifty 50 | Stock Market Highlights: Sensex ends 446 pts lower post CAS, Nifty below 25,450; SBI Life, Asian Paints drop 2% each",negative,negative,0.9684,0.0169,0.9684,0.0147,False,"nifty, sensex"
+ET_Stocks,"6 IPOs to open for subscription this week to collectively raise Rs 4,089 crore. Check the list",neutral,neutral,0.93,0.0559,0.0141,0.93,False,"crore, ipo"
+ET_Stocks,Patanjali Foods among 7 stocks that hit 52-week low and slipped up to 24% in a month,neutral,negative,0.9702,0.0119,0.9702,0.0179,True,
+ET_Stocks,"Stocks to buy: Jefferies lists HDFC Bank, Groww among its 10 top stock picks for 2027",positive,neutral,0.8793,0.1054,0.0153,0.8793,True,
+ET_Stocks,"Stocks to buy in 2027: HDFC Bank, Nestle, and 4 others with up to 36% upside potential. Own any?",positive,neutral,0.8875,0.1015,0.0109,0.8875,True,
+ET_Stocks,"Raymond, KSH International among 5 smallcap stocks that turned every Rs 1 lakh into over Rs 2 lakh in 2026",neutral,positive,0.684,0.684,0.0251,0.2909,True,lakh
+ET_Stocks,Yes Bank among 5 stocks showing RSI trending up. Do you own any?,neutral,neutral,0.624,0.3362,0.0399,0.624,False,
+ET_Stocks,"Gold, silver pare gains, slip up to 0.5%; US inflation data, Fed rate outlook in focus: Gold Silver Rates Highlights",positive,negative,0.9164,0.0607,0.9164,0.0229,True,
+ET_Stocks,Rajiv Jain’s GQG faces test of conviction after $41 billion exodus,neutral,negative,0.6352,0.102,0.6352,0.2627,True,
+ET_Stocks,Groww among 5 stocks showing White Marubozu Pattern,neutral,neutral,0.7414,0.1759,0.0827,0.7414,False,
+ET_Stocks,Positive Trend: BSE among 6 stocks that closed above VWAP,neutral,positive,0.6396,0.6396,0.0537,0.3067,True,
