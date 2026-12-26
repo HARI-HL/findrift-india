@@ -11,3 +11,8 @@
 - **Key Numbers / Output:** Pulled 196 unique headlines; scored first 50. Surfaced clear Indian domain-transfer misses (e.g., wealth destroyers plunge up to 96% YoY -> FinBERT Neutral 0.6866; Sebi UPSI events -> FinBERT Neutral 0.9130; 72% gains on a tear -> FinBERT Neutral 0.6150).
 - **What broke & how we fixed it:** N/A (clean run).
 - **Saved Artifact:** ml/artifacts/phase1_baseline.csv
+
+## [Phase 2] - 2026-12-26 - Human Audit & Frozen Splits
+- **What we did:** Silver-labeled 196 headlines via Indian rubric; ran 60-row blind dual-annotation (30 jargon + 30 general); adjudicated 24 disagreements; froze train/val/gold_test splits.
+- **Key Numbers / Output:** Raw agreement 36/60 (60.0%), Cohen Kappa = 0.3885; Silver-vs-Gold accuracy = 66.7% on 60 audit rows. Splits: 108 train / 28 val / 60 gold_test.
+- **Saved Artifacts:** ml/make_audit_slice.py, ml/compute_kappa.py, ml/freeze_splits.py, data/gold_test.csv
