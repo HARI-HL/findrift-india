@@ -1,0 +1,61 @@
+row_id,source,title,has_indian_jargon,label,pred,conf,correct
+0,ET_Stocks,"Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4%",yes,neutral,positive,0.744108259677887,0
+7,ET_Stocks,Tube Investments of India among 4 stocks hitting 52-week lows; slipped up to 10% in a month,no,negative,negative,0.962126612663269,1
+13,ET_Stocks,Nilesh Shah flags need for a wider investment playbook for 2027,no,neutral,neutral,0.6189100742340088,1
+14,ET_Stocks,"Stock Market Highlights: Sensex settles 786 pts lower post CAS, Nifty below 25,300; TechM, BEL drop 3% each",yes,negative,negative,0.9567260146141052,1
+15,ET_Stocks,"Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns",no,neutral,positive,0.9403476119041443,0
+16,ET_Stocks,Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know,yes,positive,neutral,0.9047107100486755,0
+17,ET_Stocks,Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month,no,positive,positive,0.940667986869812,1
+18,ET_Stocks,'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company lists on D-Street,yes,neutral,neutral,0.8704343438148499,1
+19,ET_Stocks,"FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them",yes,negative,neutral,0.6921566724777222,0
+24,ET_Stocks,Voltas among 5 Nifty500 stocks flashing RSI Trending Up signal,yes,neutral,positive,0.9433574676513672,0
+25,ET_Stocks,Negative Breakout: These 7 stocks closed below their 200-DMAs,no,negative,negative,0.9628769159317017,1
+26,ET_Stocks,"Stock Market Highlights: Sensex settles 134 pts higher post CAS; Nifty above 25,500; Eternal, HUL rise up to 3%",yes,positive,positive,0.9421557188034058,1
+28,ET_Stocks,"Market Trading Guide: Cyient, BEML among 4 stocks to buy on Wednesday for strong returns",no,positive,positive,0.9338802099227905,1
+30,ET_Stocks,Waaree Energies among 11 stocks that hit 52-week lows and slipped up to 22% in a month,no,negative,negative,0.9706446528434753,1
+32,ET_Stocks,"Vedanta Aluminium announces Rs 3,400 crore share buyback; fixes December 29 as record date",yes,negative,neutral,0.6986411213874817,0
+36,ET_Stocks,Bank of India among 3 Nifty 500 stocks that closed below VWAP,yes,neutral,negative,0.6226953268051147,0
+40,ET_Stocks,"6 IPOs to open for subscription this week to collectively raise Rs 4,089 crore. Check the list",yes,positive,neutral,0.9299551248550415,0
+42,ET_Stocks,"Stocks to buy: Jefferies lists HDFC Bank, Groww among its 10 top stock picks for 2027",no,positive,neutral,0.8792830109596252,0
+43,ET_Stocks,"Stocks to buy in 2027: HDFC Bank, Nestle, and 4 others with up to 36% upside potential. Own any?",no,positive,neutral,0.8875253200531006,0
+44,ET_Stocks,"Raymond, KSH International among 5 smallcap stocks that turned every Rs 1 lakh into over Rs 2 lakh in 2026",yes,positive,positive,0.6839981079101562,1
+48,ET_Stocks,Groww among 5 stocks showing White Marubozu Pattern,no,positive,neutral,0.7414054870605469,0
+49,ET_Stocks,Positive Trend: BSE among 6 stocks that closed above VWAP,yes,neutral,positive,0.6396028399467468,0
+53,ET_Top,Sebi issues notice to Sundaram-Clayton for breach of norms,yes,negative,negative,0.4904097616672516,1
+62,ET_Top,Apple faces Indian engineer’s bias lawsuit,no,negative,negative,0.48635414242744446,1
+64,ET_Top,Twitter's India policy head to step down; will transition in March,no,negative,neutral,0.823521614074707,0
+67,ET_Top,"Time for government, companies to adopt artificial intelligence: Deloitte India",no,negative,neutral,0.9105458855628967,0
+68,ET_Top,"What happened to US airlines today? Over 15,000 flights cancelled after longest nationwide ground stop in 25 years",no,negative,negative,0.9414786696434021,1
+74,ET_Top,'Done deal': CM Himanta Biswa Sarma on NDA seat-sharing for Assam polls,no,neutral,neutral,0.722922682762146,1
+84,ET_Top,"Market may trade in a range, but FIIs seen sold on India",yes,negative,neutral,0.9012276530265808,0
+89,ET_Top,Wait for more signals before turning positive,no,neutral,neutral,0.9264017939567566,1
+93,ET_Top,Old Fox has dream run on Dalal Street,yes,positive,neutral,0.8983884453773499,0
+96,ET_Top,SBI shares on gaining spree; hit record high,no,positive,positive,0.8917264342308044,1
+109,ET_Top,"Narendra Modi has his eyes set on boosting business: Joao Cravinho, EU Ambassador",no,positive,positive,0.4980314075946808,1
+110,ET_Top,"Confidence level of industry improving: KV Kamath, ICICI Bank",no,positive,positive,0.9351233243942261,1
+113,ET_Top,"There is a leadership vacuum in Infosys, time to get Nandan Nilekani back: Mohandas Pai",no,negative,neutral,0.8609011769294739,0
+116,ET_Top,"IPO Calendar: Issues worth Rs 3,300 crore lined up this week; Mahanadi Coalfields set for listing",yes,neutral,neutral,0.8999903798103333,1
+118,ET_Top,"India does not have FANGs or MANGOes, but has WITCH companies, says PPFAS Mutual Fund’s Rajeev Thakkar",no,negative,neutral,0.9140588641166687,0
+119,ET_Top,ET Wealth Expo: How should investors deploy Rs 10 lakh over next 10 years? Prateek Agrawal of Motilal Oswal AMC explains,yes,neutral,neutral,0.9150171279907227,1
+120,ET_Top,"Alfa raises delisting price to Rs 2,850 a share",yes,negative,neutral,0.7375969290733337,0
+134,Mint_Markets,Mint Explainer | Inside CBI’s investigation involving a Sebi official,yes,negative,neutral,0.7934293746948242,0
+136,Mint_Markets,"Stock split: 24% return in 7 days, 4 upper circuits - Smallcap IT stock on fire ahead of record date | Do you own it?",yes,positive,neutral,0.8145264983177185,0
+141,Mint_Markets,Last dividend shares of 2026: RVNL vs IRCON - Which railway PSU stock to buy before record date? Technical targets,yes,neutral,neutral,0.9419074654579163,1
+143,Mint_Markets,China Stocks Erase Rally Sparked by Authorities’ Rare Midday Vow,no,positive,negative,0.48080313205718994,0
+145,Mint_Markets,"Best 10 bank stocks to buy: SBI, ICICI Bank, IDFC First Bank to Yes Bank — experts see up to 20% gain in 2027",no,positive,positive,0.9159125089645386,1
+150,Mint_Markets,"GAIL, PNB, HAL: Best PSU stocks to buy before Budget in 2027;  check target prices",yes,neutral,neutral,0.9383754134178162,1
+152,Mint_Markets,Rising cyber threats put these four stocks on the radar,no,positive,negative,0.8284633159637451,0
+153,Mint_Markets,Eighth pay panel is the next consumption trigger: Icra’s Aditi Nayar,yes,negative,neutral,0.9047985076904297,0
+159,Mint_Markets,"Wall Street higher, dollar dips as Trump to sign chip crackdown",no,negative,negative,0.7736876606941223,1
+160,Mint_Markets,Arabica coffee closes down after setting eight-week high,no,negative,negative,0.9461037516593933,1
+162,Mint_Companies,Sarvam AI FY26 results: Net loss widens to  ₹366 crore as GPU and infrastructure spending surges six-fold,yes,negative,positive,0.7989155054092407,0
+166,Mint_Companies,"He chose Himachal over Germany: How an architect turned a  ₹15,000 salary into a  ₹3 crore business",yes,positive,neutral,0.8481201529502869,0
+167,Mint_Companies,"Indo-Finnish firm takes on Instagram with 70% creator revenue share, privacy-focused, and  ₹150 crore data centre plans",yes,positive,positive,0.5390120148658752,1
+170,Mint_Companies,"Aditya Birla Group completes Sprng Energy acquisition from Shell: Inside the  ₹17,200 cr deal; what did leadership say?",yes,positive,neutral,0.9350143074989319,0
+176,Mint_Companies,"Maruti Suzuki sees production impact of up to 35,000 units in FY27 due to a fire at its supplier's facility",no,negative,negative,0.9727979302406311,1
+180,Mint_Companies,Nvidia chip smuggling to China: Singapore to charge Megaspeed over criminal proceeds,no,negative,negative,0.7712754607200623,1
+181,Mint_Companies,"Shoffr boardroom battle: EV cab startup co-founder moves NCLT, alleges financial lapses— what we know",yes,negative,negative,0.7734701037406921,1
+183,Mint_Companies,Murugan Idli opens its first Delhi outlet: What is restaurant bringing to national capital from Madurai? Check location,no,positive,neutral,0.8704084753990173,0
+185,Mint_Companies,TVS saga: Sebi says it may oust Sundaram-Clayton company secretary,yes,negative,neutral,0.6958618760108948,0
+187,Mint_Companies,CSB Bank flags cyberattack after suspicious transactions in customer accounts: Are your deposits safe? What to know,no,negative,negative,0.5596135258674622,1
+189,Mint_Companies,Royal Enfield maker Eicher Motors invests  ₹43 crore in Bounce as EV startup raises  ₹225 crore: What the deal means,yes,positive,neutral,0.8544984459877014,0

@@ -4,52 +4,46 @@ import feedparser
 import pandas as pd
 import yfinance as yf
 
-RSS_FEEDS = {
+FEEDS = {
     "ET_Stocks": "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms",
-    "ET_Top": "https://economictimes.indiatimes.com/rssfeedsdefault.cms",
-    "Mint_Markets": "https://www.livemint.com/rss/markets",
-    "Mint_Companies": "https://www.livemint.com/rss/companies",
+    "ET_Markets": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+    "Livemint_Markets": "https://www.livemint.com/rss/markets",
+    "Livemint_Companies": "https://www.livemint.com/rss/companies",
 }
 
-TICKERS = ["^NSEI", "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "ICICIBANK.NS"]
+os.makedirs("data", exist_ok=True)
+now_utc = datetime.now(timezone.utc).isoformat()
 
+rows = []
+for source, url in FEEDS.items():
+    feed = feedparser.parse(url)
+    for entry in feed.entries:
+        title = entry.get("title", "").strip()
+        if title:
+            rows.append({
+                "source": source,
+                "title": title,
+                "link": entry.get("link", "").strip(),
+                "published": entry.get("published", "").strip(),
+                "fetched_utc": now_utc,
+            })
 
-def fetch_headlines():
-    rows = []
-    for source, url in RSS_FEEDS.items():
-        feed = feedparser.parse(url)
-        for entry in feed.entries:
-            title = (entry.get("title") or "").strip()
-            link = (entry.get("link") or "").strip()
-            published = entry.get("published", "")
-            if title:
-                rows.append({
-                    "source": source,
-                    "title": title,
-                    "link": link,
-                    "published": published,
-                    "fetched_utc": datetime.now(timezone.utc).isoformat(),
-                })
-    df = pd.DataFrame(rows).drop_duplicates(subset=["title"]).reset_index(drop=True)
-    return df
+new_df = pd.DataFrame(rows).drop_duplicates(subset=["title"])
+raw_path = "data/raw_headlines.csv"
 
+if os.path.exists(raw_path):
+    old_df = pd.read_csv(raw_path)
+    combined = pd.concat([old_df, new_df], ignore_index=True)
+    combined = combined.drop_duplicates(subset=["title"], keep="first").reset_index(drop=True)
+    added = len(combined) - len(old_df)
+else:
+    combined = new_df.reset_index(drop=True)
+    added = len(combined)
 
-def fetch_prices(period="1mo"):
-    data = yf.download(TICKERS, period=period, auto_adjust=True, progress=False)["Close"]
-    return data.reset_index()
+combined.to_csv(raw_path, index=False, encoding="utf-8")
+print(f"[OK] Added {added} new unique headlines. Total in {raw_path}: {len(combined)}")
 
-
-if __name__ == "__main__":
-    os.makedirs("data", exist_ok=True)
-
-    headlines_df = fetch_headlines()
-    headlines_df.to_csv("data/raw_headlines.csv", index=False, encoding="utf-8")
-    print(f"[OK] Saved {len(headlines_df)} unique Indian headlines -> data/raw_headlines.csv")
-    print("\nSample headlines:")
-    for t in headlines_df["title"].head(5):
-        print(f"  - {t}")
-
-    prices_df = fetch_prices()
-    prices_df.to_csv("data/nifty_prices.csv", index=False)
-    print(f"\n[OK] Saved {len(prices_df)} trading days of prices -> data/nifty_prices.csv")
-    print(prices_df.tail(3))
+# Refresh Nifty 50 price history
+nifty = yf.download("^NSEI", period="6mo", interval="1d", progress=False)
+nifty.to_csv("data/nifty50_prices.csv")
+print(f"[OK] Updated data/nifty50_prices.csv ({len(nifty)} trading days)")

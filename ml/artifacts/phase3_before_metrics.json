@@ -1,0 +1,9 @@
+{
+  "model": "ProsusAI/finbert",
+  "n_test": 60,
+  "accuracy": 0.5,
+  "macro_f1": 0.5021,
+  "ece": 0.3845,
+  "jargon_macro_f1": 0.37,
+  "general_macro_f1": 0.6003
+}
