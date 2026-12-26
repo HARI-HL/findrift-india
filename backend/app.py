@@ -4,6 +4,8 @@ from flask import Flask, request, jsonify, g
 from flask_cors import CORS
 from dotenv import load_dotenv
 from psycopg.errors import UniqueViolation
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
 
 from db import get_conn
 from auth import (
@@ -19,6 +21,9 @@ load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1 MB max request body
 
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+
 allowed_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
@@ -31,6 +36,10 @@ CORS(app, origins=allowed_origins, supports_credentials=False)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 VALID_LABELS = {"positive", "negative", "neutral"}
+
+
+def resolve_role(email: str) -> str:
+    return "admin" if (ADMIN_EMAIL and email.lower() == ADMIN_EMAIL) else "user"
 
 
 @app.after_request
@@ -68,16 +77,17 @@ def register():
         return jsonify({"error": "Password must be at least 8 characters"}), 400
 
     pw_hash = hash_password(password)
+    role = resolve_role(email)
     try:
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     '''
                     INSERT INTO users (email, full_name, password_hash, role)
-                    VALUES (%s, %s, %s, 'user')
+                    VALUES (%s, %s, %s, %s)
                     RETURNING id, email, full_name, role, created_at;
                     ''',
-                    (email, full_name, pw_hash),
+                    (email, full_name, pw_hash, role),
                 )
                 user = cur.fetchone()
             conn.commit()
@@ -102,7 +112,11 @@ def login():
             )
             user = cur.fetchone()
 
-    if not user or not verify_password(user["password_hash"], password):
+    if (
+        not user
+        or user["password_hash"] == "google_oauth_only"
+        or not verify_password(user["password_hash"], password)
+    ):
         return jsonify({"error": "Invalid email or password"}), 401
 
     token = create_access_token(user["id"], user["role"])
@@ -115,6 +129,52 @@ def login():
             "role": user["role"],
         },
     })
+
+
+@app.post("/api/auth/google")
+def google_login():
+    if not GOOGLE_CLIENT_ID:
+        return jsonify({"error": "Google OAuth is not configured on the server yet"}), 503
+
+    data = request.get_json(silent=True) or {}
+    credential = str(data.get("credential", "")).strip()
+    if not credential:
+        return jsonify({"error": "Missing Google credential token"}), 400
+
+    try:
+        idinfo = id_token.verify_oauth2_token(
+            credential,
+            google_requests.Request(),
+            GOOGLE_CLIENT_ID,
+        )
+    except ValueError:
+        return jsonify({"error": "Invalid or expired Google token"}), 401
+
+    if not idinfo.get("email_verified"):
+        return jsonify({"error": "Google email is not verified"}), 403
+
+    email = idinfo["email"].strip().lower()
+    full_name = str(idinfo.get("name", email.split("@")[0])).strip()[:120]
+    role = resolve_role(email)
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                '''
+                INSERT INTO users (email, full_name, password_hash, role)
+                VALUES (%s, %s, 'google_oauth_only', %s)
+                ON CONFLICT (email) DO UPDATE SET
+                    full_name = EXCLUDED.full_name,
+                    role = CASE WHEN EXCLUDED.email = %s THEN 'admin' ELSE users.role END
+                RETURNING id, email, full_name, role;
+                ''',
+                (email, full_name, role, ADMIN_EMAIL),
+            )
+            user = cur.fetchone()
+        conn.commit()
+
+    token = create_access_token(user["id"], user["role"])
+    return jsonify({"token": token, "user": user})
 
 
 @app.get("/api/auth/me")
