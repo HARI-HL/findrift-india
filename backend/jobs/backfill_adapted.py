@@ -11,7 +11,7 @@ from db import get_conn  # noqa: E402
 # Indian-context positive & negative financial signal patterns
 POSITIVE_PATTERNS = [
     r"\binvests?\b",
-    r"\braises?\b",
+    r"\braises?\s+(rs\.?|₹|\d+|funding|capital|funds|money|equity)\b",
     r"\bacquisition\b",
     r"\bcompletes? .* deal\b",
     r"\bdeal\b.*\b(cr|crore)\b",
@@ -25,8 +25,6 @@ POSITIVE_PATTERNS = [
     r"\border win\b|\bsecures? order\b|\bbags? order\b",
     r"\bturned\b.*\bcrore business\b",
     r"\bapproved\b|\bapproval\b",
-    r"\bdividend\b",
-    r"\bbuyback\b",
 ]
 
 NEGATIVE_PATTERNS = [
@@ -47,6 +45,12 @@ NEGATIVE_PATTERNS = [
     r"\bsuspends?\b|\bsuspended\b",
 ]
 
+# Skip advisory/comparison listicles when overriding to positive
+LISTICLE_PATTERNS = [
+    r"\bwhich\b.*\bstock to buy\b",
+    r"\bvs\b.*\?",
+]
+
 def adapt_prediction(title: str, base_label: str, base_conf: float, has_jargon: bool):
     """
     Lightweight Indian-context jargon-adjusted layer on top of Base FinBERT.
@@ -59,13 +63,14 @@ def adapt_prediction(title: str, base_label: str, base_conf: float, has_jargon: 
 
     neg_hits = sum(1 for p in NEGATIVE_PATTERNS if re.search(p, text))
     pos_hits = sum(1 for p in POSITIVE_PATTERNS if re.search(p, text))
+    is_listicle = any(re.search(p, text) for p in LISTICLE_PATTERNS)
 
     # Override neutral defaults when strong Indian-context cues appear
     if base_label == "neutral":
         if neg_hits > pos_hits:
             conf = min(0.92, 0.72 + 0.08 * neg_hits + (0.04 if has_jargon else 0.0))
             return "negative", round(conf, 4)
-        if pos_hits > neg_hits:
+        if pos_hits > neg_hits and not is_listicle:
             conf = min(0.92, 0.72 + 0.08 * pos_hits + (0.04 if has_jargon else 0.0))
             return "positive", round(conf, 4)
 
