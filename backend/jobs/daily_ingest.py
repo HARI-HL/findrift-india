@@ -137,6 +137,99 @@ def ingest_nifty():
     return len(rows)
 
 
+
+
+def ingest_tickers_and_stocks():
+    from jobs.ticker_map import extract_tickers
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT h.id, h.title
+                FROM headlines h
+                LEFT JOIN headline_tickers ht ON ht.headline_id = h.id
+                WHERE ht.headline_id IS NULL;
+            """)
+            unmapped = cur.fetchall()
+
+            mappings = []
+            for r in unmapped:
+                tickers = extract_tickers(r["title"])
+                for idx, t in enumerate(tickers):
+                    mappings.append((r["id"], t, idx == 0))
+
+            if mappings:
+                cur.executemany("""
+                    INSERT INTO headline_tickers (headline_id, ticker, is_primary)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (headline_id, ticker) DO NOTHING;
+                """, mappings)
+
+            cur.execute("SELECT DISTINCT ticker FROM headline_tickers ORDER BY ticker;")
+            active_tickers = [r["ticker"] for r in cur.fetchall()]
+        conn.commit()
+
+    print(f"[OK] Mapped {len(mappings)} new headline-ticker links across {len(active_tickers)} active tickers.")
+
+    if not active_tickers:
+        return 0
+
+    df = yf.download(
+        active_tickers,
+        period="10d",
+        interval="1d",
+        group_by="ticker",
+        auto_adjust=False,
+        progress=False,
+        threads=True,
+    )
+    if df is None or df.empty:
+        print("[WARN] No stock price rows returned.")
+        return 0
+
+    rows = []
+    for t in active_tickers:
+        try:
+            sub = df[t] if len(active_tickers) > 1 else df
+        except KeyError:
+            continue
+        if sub is None or sub.empty:
+            continue
+        for ts, r in sub.iterrows():
+            close_val = r.get("Close")
+            if close_val is None or close_val != close_val:
+                continue
+            rows.append((
+                t,
+                ts.date(),
+                None if r.get("Open") != r.get("Open") else float(r["Open"]),
+                None if r.get("High") != r.get("High") else float(r["High"]),
+                None if r.get("Low") != r.get("Low") else float(r["Low"]),
+                float(close_val),
+                0 if r.get("Volume") != r.get("Volume") else int(r["Volume"]),
+            ))
+
+    if rows:
+        upsert_sql = """
+            INSERT INTO stock_prices (ticker, trade_date, open_price, high_price, low_price, close_price, volume)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (ticker, trade_date) DO UPDATE SET
+                open_price = EXCLUDED.open_price,
+                high_price = EXCLUDED.high_price,
+                low_price = EXCLUDED.low_price,
+                close_price = EXCLUDED.close_price,
+                volume = EXCLUDED.volume;
+        """
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.executemany(upsert_sql, rows)
+            conn.commit()
+
+    print(f"[OK] Upserted {len(rows)} stock_prices rows.")
+    return len(rows)
+
+
 if __name__ == "__main__":
     ingest_rss()
     ingest_nifty()
+    ingest_tickers_and_stocks()
