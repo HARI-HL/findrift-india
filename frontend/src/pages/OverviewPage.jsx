@@ -30,6 +30,7 @@ export default function OverviewPage() {
   const [overview, setOverview] = useState(null);
   const [prices, setPrices] = useState([]);
   const [headlines, setHeadlines] = useState([]);
+  const [grounding, setGrounding] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -41,10 +42,11 @@ export default function OverviewPage() {
     let active = true;
     async function load() {
       try {
-        const [ov, nf, hl] = await Promise.all([
+        const [ov, nf, hl, mg] = await Promise.all([
           apiFetch("/api/overview"),
           apiFetch("/api/nifty"),
           apiFetch("/api/headlines?limit=100"),
+          apiFetch("/api/market-grounding"),
         ]);
         if (!active) return;
         setOverview(ov);
@@ -56,6 +58,7 @@ export default function OverviewPage() {
           }))
         );
         setHeadlines(hl.headlines || []);
+        setGrounding(mg.items || []);
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -370,6 +373,86 @@ export default function OverviewPage() {
                       className="py-8 text-center text-[13px] text-[#6E7685]"
                     >
                       No audited disagreements found yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-xl border border-[#1A1E27] bg-[#0F1218] overflow-hidden">
+          <div className="px-5 sm:px-6 py-4 border-b border-[#1A1E27] flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-[15px] font-medium text-[#E8EAEE]">
+                Market Grounding
+              </h2>
+              <p className="text-[12px] text-[#6E7685] mt-0.5">
+                Nifty 50 ticker mentions paired with latest valid (non-zero volume) daily close
+              </p>
+            </div>
+            <span className="font-mono text-[11px] px-2.5 py-1 rounded border border-[#252A36] text-[#9CA3AF] bg-[#161922] whitespace-nowrap">
+              {grounding.length} linked
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-[#1A1E27] text-[11px] font-mono uppercase tracking-wider text-[#6E7685]">
+                  <th className="py-3 px-5 sm:px-6">Ticker</th>
+                  <th className="py-3 px-4">Headline</th>
+                  <th className="py-3 px-4 text-right">Close</th>
+                  <th className="py-3 px-5 sm:px-6 text-right">Daily Return</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1A1E27]">
+                {grounding.slice(0, 15).map((row) => {
+                  const ret = row.daily_return_pct !== null && row.daily_return_pct !== undefined
+                    ? Number(row.daily_return_pct)
+                    : null;
+                  const retColor =
+                    ret === null
+                      ? "text-[#6E7685]"
+                      : ret > 0
+                      ? "text-emerald-400"
+                      : ret < 0
+                      ? "text-rose-400"
+                      : "text-[#9CA3AF]";
+                  return (
+                    <tr
+                      key={`${row.id}-${row.ticker}`}
+                      className="hover:bg-[#141720]/70 transition-colors"
+                    >
+                      <td className="py-3.5 px-5 sm:px-6 font-mono text-[12px] whitespace-nowrap">
+                        <span className="text-[#E8EAEE]">{row.ticker}</span>
+                        {row.is_primary && (
+                          <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded border border-[#252A36] text-[#9CA3AF] bg-[#161922]">
+                            PRIMARY
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#E8EAEE] max-w-md">
+                        <div>{row.title}</div>
+                        <div className="text-[11px] text-[#6E7685] mt-0.5">{row.source}</div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[12px] text-[#E8EAEE] text-right whitespace-nowrap">
+                        {row.close_price !== null && row.close_price !== undefined
+                          ? `?${Number(row.close_price).toFixed(2)}`
+                          : "?"}
+                      </td>
+                      <td className={`py-3.5 px-5 sm:px-6 font-mono text-[12px] text-right whitespace-nowrap ${retColor}`}>
+                        {ret === null ? "?" : `${ret > 0 ? "+" : ""}${ret.toFixed(2)}%`}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {!loading && grounding.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 text-center text-[13px] text-[#6E7685]"
+                    >
+                      No ticker-grounded headlines found yet.
                     </td>
                   </tr>
                 )}

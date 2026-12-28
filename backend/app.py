@@ -286,6 +286,60 @@ def get_nifty():
 
 
 # ---------------- ADMIN DRIFT AUDIT ----------------
+
+@app.get("/api/market-grounding")
+def market_grounding():
+    ticker = request.args.get("ticker", "").strip().upper()
+    params = []
+    where_clause = ""
+    if ticker:
+        where_clause = "WHERE ht.ticker = %s"
+        params.append(ticker)
+
+    sql = f"""
+        WITH valid_prices AS (
+            SELECT
+                ticker,
+                trade_date,
+                close_price,
+                volume,
+                LAG(close_price) OVER (PARTITION BY ticker ORDER BY trade_date) AS prev_close
+            FROM stock_prices
+            WHERE COALESCE(volume, 0) > 0
+        )
+        SELECT
+            h.id,
+            h.title,
+            h.source,
+            h.published_at,
+            ht.ticker,
+            ht.is_primary,
+            vp.trade_date,
+            vp.close_price,
+            CASE
+                WHEN vp.prev_close IS NOT NULL AND vp.prev_close > 0
+                THEN ROUND(((vp.close_price - vp.prev_close) / vp.prev_close * 100)::numeric, 2)
+                ELSE NULL
+            END AS daily_return_pct
+        FROM headline_tickers ht
+        JOIN headlines h ON h.id = ht.headline_id
+        LEFT JOIN LATERAL (
+            SELECT trade_date, close_price, prev_close
+            FROM valid_prices vp
+            WHERE vp.ticker = ht.ticker
+            ORDER BY trade_date DESC
+            LIMIT 1
+        ) vp ON TRUE
+        {where_clause}
+        ORDER BY h.published_at DESC NULLS LAST, h.id DESC
+        LIMIT 50;
+    """
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+            items = cur.fetchall()
+    return {"count": len(items), "items": items}
+
 @app.get("/api/admin/flags")
 @require_admin
 def list_flags():
