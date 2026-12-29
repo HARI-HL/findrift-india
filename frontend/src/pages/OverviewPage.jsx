@@ -45,7 +45,7 @@ export default function OverviewPage() {
         const [ov, nf, hl, mg] = await Promise.all([
           apiFetch("/api/overview"),
           apiFetch("/api/nifty"),
-          apiFetch("/api/headlines?limit=100"),
+          apiFetch("/api/headlines?limit=500"),
           apiFetch("/api/market-grounding"),
         ]);
         if (!active) return;
@@ -194,7 +194,7 @@ export default function OverviewPage() {
               </div>
               {prices.length > 0 && (
                 <div className="font-mono text-[13px] text-white tabular-nums">
-                  ₹{prices[prices.length - 1].close.toLocaleString("en-IN")}
+                  \u20B9{prices[prices.length - 1].close.toLocaleString("en-IN")}
                 </div>
               )}
             </div>
@@ -239,7 +239,7 @@ export default function OverviewPage() {
                       }}
                       labelStyle={{ color: "#8E96A4", marginBottom: "4px" }}
                       formatter={(value) => [
-                        `₹${Number(value).toLocaleString("en-IN")}`,
+                        `\u20B9${Number(value).toLocaleString("en-IN")}`,
                         "Close",
                       ]}
                     />
@@ -437,7 +437,7 @@ export default function OverviewPage() {
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[12px] text-[#E8EAEE] text-right whitespace-nowrap">
                         {row.close_price !== null && row.close_price !== undefined
-                          ? `?${Number(row.close_price).toFixed(2)}`
+                          ? `\u20B9${Number(row.close_price).toFixed(2)}`
                           : "?"}
                       </td>
                       <td className={`py-3.5 px-5 sm:px-6 font-mono text-[12px] text-right whitespace-nowrap ${retColor}`}>
@@ -464,3 +464,4 @@ export default function OverviewPage() {
     </Layout>
   );
 }
+
