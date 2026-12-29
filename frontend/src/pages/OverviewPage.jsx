@@ -239,7 +239,7 @@ export default function OverviewPage() {
                       }}
                       labelStyle={{ color: "#8E96A4", marginBottom: "4px" }}
                       formatter={(value) => [
-                        `\u20B9${Number(value).toLocaleString("en-IN")}`,
+                      `₹${Number(value).toLocaleString("en-IN")}`,
                         "Close",
                       ]}
                     />
