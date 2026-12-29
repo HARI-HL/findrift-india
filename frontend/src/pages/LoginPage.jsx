@@ -24,7 +24,7 @@ function RotatingWord({ words }) {
   }, [words.length]);
 
   return (
-    <span className="inline-grid align-baseline overflow-hidden">
+    <span className="inline-grid align-baseline overflow-hidden whitespace-nowrap">
       {words.map((word, i) => (
         <span
           key={word}
@@ -122,18 +122,20 @@ export default function LoginPage() {
 
       {/* Main Content */}
       <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-16 lg:pt-14 lg:pb-20">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Editorial Copy & Research Snapshot */}
-          <div className="lg:col-span-7 space-y-8">
+          <div className="lg:col-span-7 space-y-8 lg:pt-2">
             <div className="space-y-4 animate-fade-up delay-100">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E7685]">
                 Market Sentiment Evaluation
               </p>
-              <h1 className="text-[2.1rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.08] text-white max-w-xl">
+              <h1 className="text-[2.1rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.12] text-white max-w-xl">
                 Track where FinBERT <RotatingWord words={DRIFT_WORDS} /> on
                 Indian equities.
               </h1>
             </div>
+
+            {/* Clean Typographic Metric Row */}
             <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-[#1C2029] max-w-lg animate-fade-up delay-200">
               <div>
                 <div className="font-mono text-2xl sm:text-[26px] font-medium text-white tabular-nums tracking-tight">
@@ -160,6 +162,8 @@ export default function LoginPage() {
                 </div>
               </div>
             </div>
+
+            {/* Quiet Capability Strip */}
             <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#6E7685] animate-fade-up delay-300">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-[#8E96A4]" />
