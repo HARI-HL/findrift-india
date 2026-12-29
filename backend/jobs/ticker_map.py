@@ -26,7 +26,7 @@ NIFTY50_TICKERS = {
     "TATAMOTORS.NS": [r"\btata motors\b"],
     "POWERGRID.NS": [r"\bpower grid\b"],
     "NTPC.NS": [r"\bntpc\b"],
-    "ADANIENT.NS": [r"\badani enterprises\b", r"\badani enterprises\b"],
+"ADANIENT.NS": [r"\badani enterprises\b"],
     "COALINDIA.NS": [r"\bcoal india\b"],
     "ONGC.NS": [r"\bongc\b"],
     "EICHERMOT.NS": [r"\beicher\b", r"\broyal enfield\b"],
