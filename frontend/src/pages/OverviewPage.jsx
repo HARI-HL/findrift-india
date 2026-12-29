@@ -194,7 +194,7 @@ export default function OverviewPage() {
               </div>
               {prices.length > 0 && (
                 <div className="font-mono text-[13px] text-white tabular-nums">
-                  \u20B9{prices[prices.length - 1].close.toLocaleString("en-IN")}
+                 ₹{prices[prices.length - 1].close.toLocaleString("en-IN")}
                 </div>
               )}
             </div>
