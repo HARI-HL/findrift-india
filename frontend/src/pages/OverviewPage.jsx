@@ -437,7 +437,7 @@ export default function OverviewPage() {
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[12px] text-[#E8EAEE] text-right whitespace-nowrap">
                         {row.close_price !== null && row.close_price !== undefined
-                          ? `\u20B9${Number(row.close_price).toFixed(2)}`
+                       ? `₹${Number(row.close_price).toFixed(2)}`
                           : "?"}
                       </td>
                       <td className={`py-3.5 px-5 sm:px-6 font-mono text-[12px] text-right whitespace-nowrap ${retColor}`}>

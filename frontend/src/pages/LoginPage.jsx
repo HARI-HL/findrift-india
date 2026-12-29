@@ -1,9 +1,46 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowUpRight, Lock, TrendingUp, Layers, Database } from "lucide-react";
+import { ArrowUpRight, TrendingUp, Layers, Database } from "lucide-react";
 import { apiFetch } from "../api";
 import { useAuth } from "../context/AuthContext";
+
+const DRIFT_WORDS = ["drifts", "diverges", "shifts", "misreads"];
+
+function RotatingWord({ words }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const id = window.setInterval(() => {
+      setIndex((prev) => (prev + 1) % words.length);
+    }, 2400);
+
+    return () => window.clearInterval(id);
+  }, [words.length]);
+
+  return (
+    <span className="inline-grid align-baseline overflow-hidden">
+      {words.map((word, i) => (
+        <span
+          key={word}
+          className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${
+            i === index
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 -translate-y-3 pointer-events-none select-none"
+          }`}
+          aria-hidden={i !== index}
+        >
+          {word}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export default function LoginPage() {
   const [mode, setMode] = useState("login"); // 'login' | 'register'
@@ -93,16 +130,10 @@ export default function LoginPage() {
                 Market Sentiment Evaluation
               </p>
               <h1 className="text-[2.1rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.08] text-white max-w-xl">
-                Track where FinBERT drifts on Indian equities.
+                Track where FinBERT <RotatingWord words={DRIFT_WORDS} /> on
+                Indian equities.
               </h1>
-              <p className="text-[15px] sm:text-[16px] leading-[1.65] text-[#8E96A4] max-w-lg">
-                Compare baseline and domain-adapted sentiment predictions against
-                audited Economic Times &amp; Livemint headlines alongside Nifty
-                50 daily closes.
-              </p>
             </div>
-
-            {/* Clean Typographic Metric Row */}
             <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-[#1C2029] max-w-lg animate-fade-up delay-200">
               <div>
                 <div className="font-mono text-2xl sm:text-[26px] font-medium text-white tabular-nums tracking-tight">
@@ -129,8 +160,6 @@ export default function LoginPage() {
                 </div>
               </div>
             </div>
-
-            {/* Quiet Capability Strip */}
             <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#6E7685] animate-fade-up delay-300">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-[#8E96A4]" />
@@ -209,15 +238,7 @@ export default function LoginPage() {
                       width="340"
                     />
                   </div>
-                ) : (
-                  <div className="rounded-lg border border-dashed border-[#242934] bg-[#0B0D11] px-3.5 py-2.5 text-[11.5px] text-[#7C8494] text-center">
-                    Google Sign-In activates when{" "}
-                    <code className="font-mono text-[#D1D5DB]">
-                      VITE_GOOGLE_CLIENT_ID
-                    </code>{" "}
-                    is added.
-                  </div>
-                )}
+                ) : null}
               </div>
 
               {/* Divider */}
@@ -298,13 +319,6 @@ export default function LoginPage() {
                   )}
                 </button>
               </form>
-
-              <div className="mt-6 pt-4 border-t border-[#1C2029] flex items-center justify-between text-[11px] font-mono text-[#5B6270]">
-                <span className="flex items-center gap-1.5">
-                  <Lock className="w-3 h-3" /> scrypt + JWT
-                </span>
-                <span>Single-admin RBAC</span>
-              </div>
             </div>
           </div>
         </div>
