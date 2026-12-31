@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 from flask import Flask, request, jsonify, g
 from flask_cors import CORS
@@ -201,7 +201,7 @@ def overview():
                 '''
                 SELECT
                     COUNT(*) AS total_headlines,
-                    COUNT(*) FILTER (WHERE has_indian_jargon) AS jargon_headlines,
+                    COUNT(*) FILTER (WHERE has_indian_jargon AND gold_label IS NOT NULL) AS jargon_headlines,
                     COUNT(*) FILTER (WHERE gold_label IS NOT NULL) AS audited_headlines,
                     COUNT(*) FILTER (WHERE gold_label IS NOT NULL AND base_label = gold_label) AS base_correct,
                     COUNT(*) FILTER (WHERE adapted_label IS NOT NULL) AS adapted_scored,
