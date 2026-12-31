@@ -25,9 +25,37 @@ function ConfBar({ value, tone = "neutral" }) {
   );
 }
 
+function StatusBadge({ row }) {
+  const match = row.gold_label && row.base_label === row.gold_label;
+  const miss = row.gold_label && row.base_label !== row.gold_label;
+  if (match) {
+    return (
+      <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-emerald-500/25 text-emerald-300 bg-emerald-500/10">
+        Match
+      </span>
+    );
+  }
+  if (miss) {
+    return (
+      <span
+        className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+          row.has_indian_jargon
+            ? "border-amber-500/30 text-amber-300 bg-amber-500/10"
+            : "border-rose-500/25 text-rose-300 bg-rose-500/10"
+        }`}
+      >
+        {row.has_indian_jargon ? "Jargon Miss" : "Miss"}
+      </span>
+    );
+  }
+  return (
+    <span className="text-[11px] font-mono text-[#4B5260]">Pending</span>
+  );
+}
+
 export default function AuditPage() {
   const [rows, setRows] = useState([]);
-  const [filter, setFilter] = useState("all"); // all | jargon | disagreements
+  const [filter, setFilter] = useState("all");
   const [auditedOnly, setAuditedOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -70,7 +98,7 @@ export default function AuditPage() {
   );
 
   const tabClass = (key) =>
-    `text-[12.5px] px-3 py-1.5 rounded-md transition-all cursor-pointer ${
+    `flex-1 sm:flex-none text-center text-[12px] sm:text-[12.5px] px-3 py-1.5 rounded-md transition-all cursor-pointer ${
       filter === key
         ? "bg-white/10 text-white border border-white/15"
         : "text-[#848C9B] hover:text-white border border-transparent"
@@ -84,10 +112,10 @@ export default function AuditPage() {
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6E7685]">
               02 / Drift Audit Log · Live Corpus
             </p>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white mt-1.5">
+            <h1 className="text-xl sm:text-3xl font-semibold tracking-[-0.025em] text-white mt-1.5">
               Audit Log
             </h1>
-            <p className="text-[13.5px] text-[#848C9B] mt-1">
+            <p className="text-[13px] sm:text-[13.5px] text-[#848C9B] mt-1">
               Inspect baseline FinBERT predictions against human consensus across
               Indian market headlines.
             </p>
@@ -100,10 +128,10 @@ export default function AuditPage() {
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg border border-white/10 bg-[#0D0F14] w-fit">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="flex items-center gap-1 p-1 rounded-lg border border-white/10 bg-[#0D0F14] w-full sm:w-fit">
               <button onClick={() => setFilter("all")} className={tabClass("all")}>
-                All Headlines
+                All
               </button>
               <button
                 onClick={() => setFilter("jargon")}
@@ -122,7 +150,7 @@ export default function AuditPage() {
             <button
               type="button"
               onClick={() => setAuditedOnly((v) => !v)}
-              className={`text-[12px] font-mono px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`text-[12px] font-mono px-3 py-1.5 rounded-lg border transition-colors cursor-pointer self-start sm:self-auto ${
                 auditedOnly
                   ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
                   : "border-white/10 bg-[#0D0F14] text-[#848C9B] hover:text-white"
@@ -154,7 +182,54 @@ export default function AuditPage() {
           <TableSkeleton rows={8} />
         ) : (
           <div className="fd-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View (<768px) */}
+            <div className="md:hidden divide-y divide-white/10">
+              {filtered.map((row) => (
+                <div key={row.id} className="p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[11px] text-[#6E7685]">
+                      #{row.id} · {normalizeSource(row.source)}
+                    </span>
+                    <StatusBadge row={row} />
+                  </div>
+                  <p className="text-[13.5px] text-[#E8EAEE] leading-snug">
+                    {decodeEntities(row.title)}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/5 text-[12px]">
+                    <div>
+                      <span className="text-[10.5px] font-mono uppercase text-[#6E7685] block">
+                        Base FinBERT
+                      </span>
+                      <div className="capitalize text-[#D1D5DB] mb-0.5">
+                        {row.base_label || "—"}
+                      </div>
+                      <ConfBar value={row.base_conf} tone={row.base_label} />
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10.5px] font-mono uppercase text-[#6E7685] block">
+                        Human Gold
+                      </span>
+                      <span className="font-mono capitalize text-white">
+                        {row.gold_label || "—"}
+                      </span>
+                      {row.has_indian_jargon && (
+                        <span className="block mt-1 text-[10px] font-mono text-amber-300">
+                          Indian Jargon
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {filtered.length === 0 && (
+                <div className="py-10 text-center text-[13px] text-[#6E7685]">
+                  No headlines match the current filter.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table View (>=768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/10 text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6E7685]">
@@ -174,73 +249,47 @@ export default function AuditPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-[13px]">
-                  {filtered.map((row) => {
-                    const match =
-                      row.gold_label && row.base_label === row.gold_label;
-                    const miss =
-                      row.gold_label && row.base_label !== row.gold_label;
-                    return (
-                      <tr
-                        key={row.id}
-                        className="hover:bg-white/[0.03] transition-colors"
-                      >
-                        <td className="py-3.5 px-5 font-mono-num text-[11.5px] text-[#6E7685]">
-                          #{row.id}
-                        </td>
-                        <td className="py-3.5 px-4 text-[#E8EAEE] min-w-[260px] max-w-lg">
-                          <div className="leading-snug">
-                            {decodeEntities(row.title)}
-                          </div>
-                          <div className="text-[11px] font-mono text-[#6E7685] mt-0.5">
-                            {normalizeSource(row.source)}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {row.has_indian_jargon ? (
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-amber-500/30 text-amber-300 bg-amber-500/10">
-                              Yes
-                            </span>
-                          ) : (
-                            <span className="text-[11px] font-mono text-[#5B6270]">
-                              No
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="capitalize text-[12px] text-[#D1D5DB] mb-1">
-                            {row.base_label || "—"}
-                          </div>
-                          <ConfBar value={row.base_conf} tone={row.base_label} />
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-[12px] capitalize text-white">
-                          {row.gold_label || "—"}
-                        </td>
-                        <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                          {match && (
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-emerald-500/25 text-emerald-300 bg-emerald-500/10">
-                              Match
-                            </span>
-                          )}
-                          {miss && (
-                            <span
-                              className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                                row.has_indian_jargon
-                                  ? "border-amber-500/30 text-amber-300 bg-amber-500/10"
-                                  : "border-rose-500/25 text-rose-300 bg-rose-500/10"
-                              }`}
-                            >
-                              {row.has_indian_jargon ? "Jargon Miss" : "Miss"}
-                            </span>
-                          )}
-                          {!row.gold_label && (
-                            <span className="text-[11px] font-mono text-[#4B5260]">
-                              Pending
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {filtered.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-white/[0.03] transition-colors"
+                    >
+                      <td className="py-3.5 px-5 font-mono-num text-[11.5px] text-[#6E7685]">
+                        #{row.id}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#E8EAEE] min-w-[260px] max-w-lg">
+                        <div className="leading-snug">
+                          {decodeEntities(row.title)}
+                        </div>
+                        <div className="text-[11px] font-mono text-[#6E7685] mt-0.5">
+                          {normalizeSource(row.source)}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {row.has_indian_jargon ? (
+                          <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-amber-500/30 text-amber-300 bg-amber-500/10">
+                            Yes
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-mono text-[#5B6270]">
+                            No
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="capitalize text-[12px] text-[#D1D5DB] mb-1">
+                          {row.base_label || "—"}
+                        </div>
+                        <ConfBar value={row.base_conf} tone={row.base_label} />
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[12px] capitalize text-white">
+                        {row.gold_label || "—"}
+                      </td>
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                        <StatusBadge row={row} />
+                      </td>
+                    </tr>
+                  ))}
                   {filtered.length === 0 && (
                     <tr>
                       <td

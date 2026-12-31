@@ -35,9 +35,9 @@ function SentimentDot({ label }) {
   );
 }
 
-function StatCell({ index, label, value, sub, badge }) {
+function StatCell({ index, label, value, sub, badge, className = "" }) {
   return (
-    <div className="p-5 sm:p-6">
+    <div className={`p-4 sm:p-6 ${className}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6E7685]">
           {index} / {label}
@@ -152,7 +152,16 @@ export default function OverviewPage() {
       : null;
 
   const latestClose = prices.length > 0 ? prices[prices.length - 1] : null;
+  const prevClose = prices.length > 1 ? prices[prices.length - 2] : null;
   const firstClose = prices.length > 0 ? prices[0] : null;
+
+  const dailyChangePts =
+    latestClose && prevClose ? latestClose.close - prevClose.close : null;
+  const dailyChangePct =
+    dailyChangePts != null && prevClose.close > 0
+      ? (dailyChangePts / prevClose.close) * 100
+      : null;
+
   const periodChangePct =
     latestClose && firstClose && firstClose.close > 0
       ? ((latestClose.close - firstClose.close) / firstClose.close) * 100
@@ -163,7 +172,7 @@ export default function OverviewPage() {
 
   return (
     <Layout>
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-fade-up">
           <div>
@@ -171,23 +180,23 @@ export default function OverviewPage() {
               01 / Market Sentiment &amp; Domain Drift Workbench
             </p>
             <div className="flex items-center gap-2 mt-1.5">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white">
+              <h1 className="text-xl sm:text-3xl font-semibold tracking-[-0.025em] text-white">
                 Market &amp; Sentiment Drift Overview
               </h1>
               <span
                 title="Domain Drift = Base AI misreading Indian market idioms like SEBI, FII/DII, or promoter pledge."
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/15 text-[11px] font-mono text-[#94A3B8] cursor-help"
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/15 text-[11px] font-mono text-[#94A3B8] cursor-help"
               >
                 ?
               </span>
             </div>
-            <p className="text-[13.5px] text-[#848C9B] mt-1">
+            <p className="text-[13px] sm:text-[13.5px] text-[#848C9B] mt-1">
               Evaluating FinBERT sentiment against audited Indian financial news
               alongside Nifty 50 daily closes.
             </p>
           </div>
           {overview && (
-            <div className="font-mono-num text-[11.5px] text-[#94A3B8] border border-white/10 bg-[#111622] px-3 py-1.5 rounded-md self-start sm:self-auto whitespace-nowrap">
+            <div className="font-mono-num text-[11px] sm:text-[11.5px] text-[#94A3B8] border border-white/10 bg-[#111622] px-3 py-1.5 rounded-md self-start sm:self-auto">
               {overview.nifty_trading_days} Trading Days · Live
               {latestClose?.fullDate ? ` · Synced ${latestClose.fullDate}` : ""}
             </div>
@@ -207,7 +216,7 @@ export default function OverviewPage() {
             {/* KPI Strip */}
             <div
               ref={kpiRef}
-              className={`fd-card grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-white/10 reveal ${
+              className={`fd-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-white/10 reveal ${
                 kpiVis ? "is-visible" : ""
               }`}
             >
@@ -249,6 +258,7 @@ export default function OverviewPage() {
                 label="Disagreements"
                 value={totalDisagreements}
                 sub="Base vs. human gold"
+                className="sm:col-span-2 lg:col-span-1"
               />
             </div>
 
@@ -259,30 +269,42 @@ export default function OverviewPage() {
                 chartVis ? "is-visible" : ""
               }`}
             >
-              <div className="lg:col-span-8 fd-card p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div className="lg:col-span-8 fd-card p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                   <div>
                     <h2 className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#A1A7B3]">
                       Nifty 50 Closing Price
                     </h2>
                     <p className="text-[12px] text-[#6E7685] mt-0.5">
-                      {prices.length} trading days · Latest close
+                      {prices.length} trading days · Daily close comparison
                     </p>
                   </div>
+
                   {latestClose && (
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono-num text-[14px] text-white font-medium">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono-num text-[15px] sm:text-[16px] text-white font-semibold">
                         ₹{latestClose.close.toLocaleString("en-IN")}
                       </span>
-                      {periodChangePct != null && (
+
+                      {dailyChangePts != null && dailyChangePct != null && (
                         <span
-                          className={`font-mono-num text-[11px] px-2 py-0.5 rounded border ${
-                            periodChangePct >= 0
-                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                              : "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                          title={`Compared to previous close on ${prevClose.fullDate} (₹${prevClose.close.toLocaleString("en-IN")})`}
+                          className={`font-mono-num text-[11px] px-2 py-0.5 rounded border whitespace-nowrap ${
+                            dailyChangePts >= 0
+                              ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                              : "border-rose-500/35 bg-rose-500/15 text-rose-300"
                           }`}
                         >
-                          {periodChangePct >= 0 ? "+" : ""}
+                          {dailyChangePts >= 0 ? "▲ +" : "▼ "}
+                          {dailyChangePts.toFixed(2)} (
+                          {dailyChangePct >= 0 ? "+" : ""}
+                          {dailyChangePct.toFixed(2)}%) 1D
+                        </span>
+                      )}
+
+                      {periodChangePct != null && (
+                        <span className="font-mono-num text-[10.5px] px-2 py-0.5 rounded border border-white/10 bg-white/[0.03] text-[#94A3B8] whitespace-nowrap">
+                          {prices.length}D: {periodChangePct >= 0 ? "+" : ""}
                           {periodChangePct.toFixed(2)}%
                         </span>
                       )}
@@ -290,7 +312,7 @@ export default function OverviewPage() {
                   )}
                 </div>
 
-                <div className="h-[280px] sm:h-[310px] w-full">
+                <div className="h-[240px] sm:h-[310px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={prices}>
                       <defs>
@@ -314,7 +336,7 @@ export default function OverviewPage() {
                         tick={{ fontSize: 11, fill: "#6E7685" }}
                         tickLine={false}
                         axisLine={false}
-                        width={54}
+                        width={48}
                         tickFormatter={(v) => `${(v / 1000).toFixed(1)}k`}
                       />
                       <Tooltip
@@ -343,7 +365,7 @@ export default function OverviewPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-4 fd-card fd-beam-track p-5 sm:p-6 flex flex-col justify-between gap-6">
+              <div className="lg:col-span-4 fd-card fd-beam-track p-4 sm:p-6 flex flex-col justify-between gap-6">
                 <div>
                   <h2 className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#A1A7B3]">
                     Model Drift Attribution
@@ -411,22 +433,22 @@ export default function OverviewPage() {
                 tableVis ? "is-visible" : ""
               }`}
             >
-              <div className="px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between">
+              <div className="px-4 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-2">
                 <h2 className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#A1A7B3]">
                   Recent Audit Disagreements
                 </h2>
-                <span className="text-[11.5px] font-mono-num text-[#6E7685]">
+                <span className="text-[11.5px] font-mono-num text-[#6E7685] whitespace-nowrap">
                   Showing {disagreements.length} samples
                 </span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[600px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-white/10 text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6E7685]">
-                      <th className="py-3 px-5 sm:px-6">Headline</th>
+                      <th className="py-3 px-4 sm:px-6">Headline</th>
                       <th className="py-3 px-4">Base</th>
                       <th className="py-3 px-4">Human Gold</th>
-                      <th className="py-3 px-5 sm:px-6 text-right">Type</th>
+                      <th className="py-3 px-4 sm:px-6 text-right">Type</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5 text-[13px]">
@@ -435,16 +457,16 @@ export default function OverviewPage() {
                         key={row.id}
                         className="hover:bg-white/[0.03] transition-colors"
                       >
-                        <td className="py-3.5 px-5 sm:px-6 text-[#E8EAEE] max-w-md">
+                        <td className="py-3.5 px-4 sm:px-6 text-[#E8EAEE] max-w-md">
                           {decodeEntities(row.title)}
                         </td>
-                        <td className="py-3.5 px-4 text-[#9CA3AF]">
+                        <td className="py-3.5 px-4 text-[#9CA3AF] whitespace-nowrap">
                           <SentimentDot label={row.base_label} />
                         </td>
-                        <td className="py-3.5 px-4 text-white">
+                        <td className="py-3.5 px-4 text-white whitespace-nowrap">
                           <SentimentDot label={row.gold_label} />
                         </td>
-                        <td className="py-3.5 px-5 sm:px-6 text-right">
+                        <td className="py-3.5 px-4 sm:px-6 text-right">
                           <span
                             className={`text-[11px] font-mono px-2 py-0.5 rounded border whitespace-nowrap ${
                               row.has_indian_jargon
@@ -474,7 +496,7 @@ export default function OverviewPage() {
 
             {/* Market Grounding */}
             <div className="fd-card overflow-hidden">
-              <div className="px-5 sm:px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+              <div className="px-4 sm:px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="text-[15px] font-medium text-[#E8EAEE]">
                     Market Grounding
@@ -511,13 +533,13 @@ export default function OverviewPage() {
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[13px]">
+                <table className="w-full min-w-[600px] text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-[#6E7685]">
-                      <th className="py-3 px-5 sm:px-6">Ticker</th>
+                      <th className="py-3 px-4 sm:px-6">Ticker</th>
                       <th className="py-3 px-4">Headline</th>
                       <th className="py-3 px-4 text-right">Close</th>
-                      <th className="py-3 px-5 sm:px-6 text-right">Daily Return</th>
+                      <th className="py-3 px-4 sm:px-6 text-right">Daily Return</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -542,7 +564,7 @@ export default function OverviewPage() {
                           key={`${row.id}-${row.ticker}`}
                           className="hover:bg-white/[0.03] transition-colors"
                         >
-                          <td className="py-3.5 px-5 sm:px-6 font-mono text-[12px] whitespace-nowrap">
+                          <td className="py-3.5 px-4 sm:px-6 font-mono text-[12px] whitespace-nowrap">
                             <span className="text-[#E8EAEE]">{row.ticker}</span>
                             {row.is_primary && (
                               <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded border border-white/10 text-[#9CA3AF] bg-white/[0.04]">
@@ -566,7 +588,7 @@ export default function OverviewPage() {
                             )}
                           </td>
                           <td
-                            className={`py-3.5 px-5 sm:px-6 font-mono-num text-[12px] text-right whitespace-nowrap ${retColor}`}
+                            className={`py-3.5 px-4 sm:px-6 font-mono-num text-[12px] text-right whitespace-nowrap ${retColor}`}
                           >
                             {pctStr ?? "—"}
                           </td>
