@@ -56,8 +56,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [signalIdx, setSignalIdx] = useState(0);
+  const [googleBtnWidth, setGoogleBtnWidth] = useState(320);
 
   const stageRef = useRef(null);
+  const googleWrapRef = useRef(null);
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
   const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
@@ -75,6 +77,29 @@ export default function LoginPage() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Keep Google button responsive to the auth card width
+  useEffect(() => {
+    const el = googleWrapRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const available = Math.floor(el.clientWidth - 10);
+      setGoogleBtnWidth(Math.max(220, Math.min(340, available)));
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasGoogleClientId]);
+
+  // Wake Render + Neon in the background before the user clicks Sign In
+  useEffect(() => {
+    const baseUrl =
+      import.meta.env.VITE_API_URL || "https://findrift-backend.onrender.com";
+    fetch(`${baseUrl}/api/nifty`).catch(() => {});
+  }, []);
+
   function handlePointerMove(e) {
     const el = stageRef.current;
     if (!el) return;
@@ -85,11 +110,6 @@ export default function LoginPage() {
     el.style.setProperty("--spot-x", `${x.toFixed(1)}%`);
     el.style.setProperty("--spot-y", `${y.toFixed(1)}%`);
   }
-
-    useEffect(() => {
-    // Wake Render + Neon in the background before the user clicks Sign In
-    fetch("${import.meta.env.VITE_API_URL || 'https://findrift-backend.onrender.com'}/api/nifty").catch(() => {});
-  }, []);
 
   async function handleEmailSubmit(e) {
     e.preventDefault();
@@ -138,7 +158,7 @@ export default function LoginPage() {
       ref={stageRef}
       onPointerMove={handlePointerMove}
       style={{ "--spot-x": "65%", "--spot-y": "22%" }}
-      className="min-h-screen bg-[#090C12] text-[#F1F5F9] relative overflow-x-hidden"
+      className="min-h-[100dvh] w-full bg-[#090C12] text-[#F1F5F9] relative overflow-x-hidden"
     >
       {/* Subtle interactive dark-glass spotlight + ambient drift aura */}
       <div
@@ -155,7 +175,7 @@ export default function LoginPage() {
       />
 
       {/* Minimal Top Brand Bar */}
-      <header className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between animate-fade-up">
+      <header className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between animate-fade-up">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-[6px] bg-[#F1F5F9] text-[#090C12] flex items-center justify-center font-mono-num font-bold text-[10px] tracking-tighter shadow-sm">
             FD
@@ -176,56 +196,54 @@ export default function LoginPage() {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-16 lg:pt-14 lg:pb-20">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-4 pb-12 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-start">
           {/* Editorial Copy & Research Snapshot */}
-          <div className="lg:col-span-7 space-y-8 lg:pt-2">
-            <div className="space-y-4 animate-fade-up delay-100">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#64748B]">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-8 lg:pt-2 min-w-0">
+            <div className="space-y-3 sm:space-y-4 animate-fade-up delay-100">
+              <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] text-[#64748B]">
                 Market Sentiment Evaluation
               </p>
-              <h1 className="text-[2.1rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.12] text-white max-w-xl">
+              <h1 className="text-[1.75rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.15] sm:leading-[1.12] text-white max-w-xl">
                 Track where FinBERT <RotatingWord words={DRIFT_WORDS} /> on
                 Indian equities.
               </h1>
             </div>
 
             {/* Subtle rotating corpus pulse pill */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#111622]/85 backdrop-blur-md px-3.5 py-1.5 text-[11.5px] font-mono-num text-[#94A3B8] animate-fade-up delay-150">
+            <div className="inline-flex items-center gap-2 max-w-full rounded-full border border-white/10 bg-[#111622]/85 backdrop-blur-md px-3 py-1.5 text-[11px] sm:text-[11.5px] font-mono-num text-[#94A3B8] animate-fade-up delay-150">
               <Activity className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="text-white">{activeSignal.ticker}</span>
-              <span className="text-white/25">/</span>
-              <span className="truncate max-w-[210px] sm:max-w-none">
-                {activeSignal.note}
-              </span>
-              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px]">
+              <span className="text-white shrink-0">{activeSignal.ticker}</span>
+              <span className="text-white/25 shrink-0">/</span>
+              <span className="truncate min-w-0">{activeSignal.note}</span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px] shrink-0">
                 {activeSignal.tag}
               </span>
             </div>
 
             {/* Clean Typographic Metric Row */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/10 max-w-lg animate-fade-up delay-200">
+            <div className="grid grid-cols-3 gap-3 sm:gap-8 pt-5 sm:pt-6 border-t border-white/10 max-w-lg animate-fade-up delay-200">
               <div>
-                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-white tracking-tight">
+                <div className="font-mono-num text-xl sm:text-[26px] font-medium text-white tracking-tight">
                   60
                 </div>
-                <div className="text-[12px] text-[#64748B] mt-1">
+                <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
                   Audited headlines
                 </div>
               </div>
               <div>
-                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-white tracking-tight">
+                <div className="font-mono-num text-xl sm:text-[26px] font-medium text-white tracking-tight">
                   50.0%
                 </div>
-                <div className="text-[12px] text-[#64748B] mt-1">
+                <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
                   Base accuracy
                 </div>
               </div>
               <div>
-                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-emerald-400 tracking-tight">
+                <div className="font-mono-num text-xl sm:text-[26px] font-medium text-emerald-400 tracking-tight">
                   +11.7
                 </div>
-                <div className="text-[12px] text-[#64748B] mt-1">
+                <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
                   Adapted pts gain
                 </div>
               </div>
@@ -249,9 +267,9 @@ export default function LoginPage() {
           </div>
 
           {/* Auth Card */}
-          <div className="lg:col-span-5 animate-fade-up delay-200">
-            <div className="fd-card fd-beam-track backdrop-blur-xl bg-[#111622]/90 rounded-xl p-6 sm:p-8 max-w-[420px] lg:ml-auto mx-auto shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
-              <div className="flex items-center justify-between mb-6">
+          <div className="lg:col-span-5 w-full animate-fade-up delay-200">
+            <div className="fd-card fd-beam-track backdrop-blur-xl bg-[#111622]/90 rounded-xl p-5 sm:p-8 w-full max-w-[420px] lg:ml-auto mx-auto shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
+              <div className="flex items-center justify-between mb-5 sm:mb-6">
                 <div>
                   <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-white">
                     {mode === "login" ? "Welcome back" : "Create account"}
@@ -296,9 +314,12 @@ export default function LoginPage() {
               </div>
 
               {/* Google Auth */}
-              <div className="mb-5">
-                {hasGoogleClientId ? (
-                  <div className="flex justify-center rounded-lg overflow-hidden border border-white/10 bg-[#090C12] p-1">
+              {hasGoogleClientId && (
+                <div className="mb-5">
+                  <div
+                    ref={googleWrapRef}
+                    className="w-full flex justify-center rounded-lg overflow-hidden border border-white/10 bg-[#090C12] p-1"
+                  >
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
                       onError={() =>
@@ -306,11 +327,11 @@ export default function LoginPage() {
                       }
                       theme="filled_black"
                       shape="rectangular"
-                      width="340"
+                      width={String(googleBtnWidth)}
                     />
                   </div>
-                ) : null}
-              </div>
+                </div>
+              )}
 
               {/* Divider */}
               <div className="relative flex items-center mb-5">
@@ -341,7 +362,7 @@ export default function LoginPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
+                      className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-base sm:text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                     />
                   </div>
                 )}
@@ -356,7 +377,7 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
+                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-base sm:text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                   />
                 </div>
 
@@ -371,7 +392,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
+                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-base sm:text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                   />
                 </div>
 
@@ -397,4 +418,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
