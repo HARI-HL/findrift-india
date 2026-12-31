@@ -1,11 +1,17 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowUpRight, TrendingUp, Layers, Database } from "lucide-react";
+import { ArrowUpRight, TrendingUp, Layers, Database, Activity } from "lucide-react";
 import { apiFetch } from "../api";
 import { useAuth } from "../context/AuthContext";
 
 const DRIFT_WORDS = ["drifts", "diverges", "shifts", "misreads"];
+
+const SIGNAL_FEED = [
+  { ticker: "RELIANCE.NS", note: "FII flow vs. baseline tone", tag: "Jargon" },
+  { ticker: "HDFCBANK.NS", note: "Base 50.0% -> Adapted 61.7%", tag: "Drift" },
+  { ticker: "NIFTY 50", note: "Neon DB audit sync active", tag: "Corpus" },
+];
 
 function RotatingWord({ words }) {
   const [index, setIndex] = useState(0);
@@ -24,7 +30,7 @@ function RotatingWord({ words }) {
   }, [words.length]);
 
   return (
-    <span className="inline-grid align-baseline overflow-hidden whitespace-nowrap">
+    <span className="inline-grid align-baseline overflow-hidden whitespace-nowrap text-amber-300/95">
       {words.map((word, i) => (
         <span
           key={word}
@@ -49,10 +55,36 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [signalIdx, setSignalIdx] = useState(0);
 
+  const stageRef = useRef(null);
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
   const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const id = window.setInterval(() => {
+      setSignalIdx((prev) => (prev + 1) % SIGNAL_FEED.length);
+    }, 3400);
+
+    return () => window.clearInterval(id);
+  }, []);
+
+  function handlePointerMove(e) {
+    const el = stageRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    el.style.setProperty("--spot-x", `${x.toFixed(1)}%`);
+    el.style.setProperty("--spot-y", `${y.toFixed(1)}%`);
+  }
 
   async function handleEmailSubmit(e) {
     e.preventDefault();
@@ -94,18 +126,33 @@ export default function LoginPage() {
     }
   }
 
+  const activeSignal = SIGNAL_FEED[signalIdx];
+
   return (
-    <div className="min-h-screen bg-[#090A0D] text-[#E8EAEE] bg-research-grid relative overflow-x-hidden">
-      {/* Subtle ambient top vignette */}
+    <div
+      ref={stageRef}
+      onPointerMove={handlePointerMove}
+      style={{ "--spot-x": "65%", "--spot-y": "22%" }}
+      className="min-h-screen bg-[#090C12] text-[#F1F5F9] relative overflow-x-hidden"
+    >
+      {/* Subtle interactive dark-glass spotlight + ambient drift aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(255,255,255,0.045),transparent)]"
+        className="pointer-events-none fixed inset-0 transition-opacity duration-500"
+        style={{
+          background:
+            "radial-gradient(560px circle at var(--spot-x) var(--spot-y), rgba(245, 158, 11, 0.08), rgba(16, 185, 129, 0.03) 38%, transparent 72%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(255,255,255,0.045),transparent)]"
       />
 
       {/* Minimal Top Brand Bar */}
       <header className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between animate-fade-up">
         <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-[5px] bg-[#E8EAEE] text-[#090A0D] flex items-center justify-center font-mono font-bold text-[10px] tracking-tighter">
+          <div className="w-6 h-6 rounded-[6px] bg-[#F1F5F9] text-[#090C12] flex items-center justify-center font-mono-num font-bold text-[10px] tracking-tighter shadow-sm">
             FD
           </div>
           <span className="text-[14px] font-medium tracking-[-0.01em] text-white">
@@ -113,8 +160,11 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-[#7C8494]">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400/90" />
+        <div className="flex items-center gap-2 text-[11px] font-mono-num text-[#94A3B8]">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+          </span>
           <span className="hidden sm:inline">Nifty 50 · Sentiment Drift</span>
           <span className="sm:hidden">Live</span>
         </div>
@@ -126,7 +176,7 @@ export default function LoginPage() {
           {/* Editorial Copy & Research Snapshot */}
           <div className="lg:col-span-7 space-y-8 lg:pt-2">
             <div className="space-y-4 animate-fade-up delay-100">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E7685]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#64748B]">
                 Market Sentiment Evaluation
               </p>
               <h1 className="text-[2.1rem] sm:text-[2.75rem] lg:text-[3.1rem] font-semibold tracking-[-0.03em] leading-[1.12] text-white max-w-xl">
@@ -135,46 +185,59 @@ export default function LoginPage() {
               </h1>
             </div>
 
+            {/* Subtle rotating corpus pulse pill */}
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#111622]/85 backdrop-blur-md px-3.5 py-1.5 text-[11.5px] font-mono-num text-[#94A3B8] animate-fade-up delay-150">
+              <Activity className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="text-white">{activeSignal.ticker}</span>
+              <span className="text-white/25">/</span>
+              <span className="truncate max-w-[210px] sm:max-w-none">
+                {activeSignal.note}
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[10px]">
+                {activeSignal.tag}
+              </span>
+            </div>
+
             {/* Clean Typographic Metric Row */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-[#1C2029] max-w-lg animate-fade-up delay-200">
+            <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/10 max-w-lg animate-fade-up delay-200">
               <div>
-                <div className="font-mono text-2xl sm:text-[26px] font-medium text-white tabular-nums tracking-tight">
+                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-white tracking-tight">
                   60
                 </div>
-                <div className="text-[12px] text-[#6E7685] mt-1">
+                <div className="text-[12px] text-[#64748B] mt-1">
                   Audited headlines
                 </div>
               </div>
               <div>
-                <div className="font-mono text-2xl sm:text-[26px] font-medium text-white tabular-nums tracking-tight">
+                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-white tracking-tight">
                   50.0%
                 </div>
-                <div className="text-[12px] text-[#6E7685] mt-1">
+                <div className="text-[12px] text-[#64748B] mt-1">
                   Base accuracy
                 </div>
               </div>
               <div>
-                <div className="font-mono text-2xl sm:text-[26px] font-medium text-white tabular-nums tracking-tight">
-                  126
+                <div className="font-mono-num text-2xl sm:text-[26px] font-medium text-emerald-400 tracking-tight">
+                  +11.7
                 </div>
-                <div className="text-[12px] text-[#6E7685] mt-1">
-                  Trading days
+                <div className="text-[12px] text-[#64748B] mt-1">
+                  Adapted pts gain
                 </div>
               </div>
             </div>
 
             {/* Quiet Capability Strip */}
-            <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#6E7685] animate-fade-up delay-300">
+            <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#64748B] animate-fade-up delay-300">
               <span className="flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-[#8E96A4]" />
+                <TrendingUp className="w-3.5 h-3.5 text-amber-400/80" />
                 SEBI &amp; FII/DII jargon tracking
               </span>
               <span className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#8E96A4]" />
+                <Layers className="w-3.5 h-3.5 text-[#94A3B8]" />
                 Base vs. Adapted audit
               </span>
               <span className="flex items-center gap-1.5">
-                <Database className="w-3.5 h-3.5 text-[#8E96A4]" />
+                <Database className="w-3.5 h-3.5 text-emerald-400/80" />
                 Neon PostgreSQL
               </span>
             </div>
@@ -182,14 +245,13 @@ export default function LoginPage() {
 
           {/* Auth Card */}
           <div className="lg:col-span-5 animate-fade-up delay-200">
-            <div className="surface-card rounded-xl p-6 sm:p-8 max-w-[420px] lg:ml-auto mx-auto">
-              {/* Segmented Sign In / Create Account Switch */}
+            <div className="fd-card fd-beam-track backdrop-blur-xl bg-[#111622]/90 rounded-xl p-6 sm:p-8 max-w-[420px] lg:ml-auto mx-auto shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-white">
                     {mode === "login" ? "Welcome back" : "Create account"}
                   </h2>
-                  <p className="text-[13px] text-[#7C8494] mt-0.5">
+                  <p className="text-[13px] text-[#94A3B8] mt-0.5">
                     {mode === "login"
                       ? "Sign in to open the workbench."
                       : "Register for standard researcher access."}
@@ -197,7 +259,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#090A0D] border border-[#1B1F27] mb-5">
+              <div className="grid grid-cols-2 p-1 rounded-lg bg-[#090C12] border border-white/10 mb-5">
                 <button
                   type="button"
                   onClick={() => {
@@ -206,8 +268,8 @@ export default function LoginPage() {
                   }}
                   className={`py-1.5 text-[12.5px] font-medium rounded-md transition-all cursor-pointer ${
                     mode === "login"
-                      ? "bg-[#1A1E27] text-white shadow-sm"
-                      : "text-[#7C8494] hover:text-[#C8CDD6]"
+                      ? "bg-[#161C2A] text-white border border-white/10 shadow-sm"
+                      : "text-[#94A3B8] hover:text-white"
                   }`}
                 >
                   Sign in
@@ -220,8 +282,8 @@ export default function LoginPage() {
                   }}
                   className={`py-1.5 text-[12.5px] font-medium rounded-md transition-all cursor-pointer ${
                     mode === "register"
-                      ? "bg-[#1A1E27] text-white shadow-sm"
-                      : "text-[#7C8494] hover:text-[#C8CDD6]"
+                      ? "bg-[#161C2A] text-white border border-white/10 shadow-sm"
+                      : "text-[#94A3B8] hover:text-white"
                   }`}
                 >
                   Create account
@@ -231,7 +293,7 @@ export default function LoginPage() {
               {/* Google Auth */}
               <div className="mb-5">
                 {hasGoogleClientId ? (
-                  <div className="flex justify-center rounded-lg overflow-hidden border border-[#1F242E] bg-[#0B0D11] p-1">
+                  <div className="flex justify-center rounded-lg overflow-hidden border border-white/10 bg-[#090C12] p-1">
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
                       onError={() =>
@@ -247,16 +309,16 @@ export default function LoginPage() {
 
               {/* Divider */}
               <div className="relative flex items-center mb-5">
-                <div className="flex-grow border-t border-[#1C2029]" />
-                <span className="mx-3 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#5B6270]">
+                <div className="flex-grow border-t border-white/10" />
+                <span className="mx-3 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#64748B]">
                   or continue with email
                 </span>
-                <div className="flex-grow border-t border-[#1C2029]" />
+                <div className="flex-grow border-t border-white/10" />
               </div>
 
               {/* Error Banner */}
               {error && (
-                <div className="mb-4 rounded-lg border border-[#F43F5E]/25 bg-[#F43F5E]/10 px-3.5 py-2.5 text-[12.5px] text-[#FDA4AF]">
+                <div className="mb-4 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-[12.5px] text-rose-300">
                   {error}
                 </div>
               )}
@@ -265,7 +327,7 @@ export default function LoginPage() {
               <form onSubmit={handleEmailSubmit} className="space-y-4">
                 {mode === "register" && (
                   <div className="space-y-1.5">
-                    <label className="text-[12px] font-medium text-[#9CA3AF]">
+                    <label className="text-[12px] font-medium text-[#94A3B8]">
                       Full name
                     </label>
                     <input
@@ -274,13 +336,13 @@ export default function LoginPage() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full rounded-lg border border-[#1E222B] bg-[#0B0D11] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#4B5260] focus:border-[#4B5563] focus:bg-[#0D1015] focus:outline-none transition-all"
+                      className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                     />
                   </div>
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#9CA3AF]">
+                  <label className="text-[12px] font-medium text-[#94A3B8]">
                     Email address
                   </label>
                   <input
@@ -289,12 +351,12 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full rounded-lg border border-[#1E222B] bg-[#0B0D11] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#4B5260] focus:border-[#4B5563] focus:bg-[#0D1015] focus:outline-none transition-all"
+                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[12px] font-medium text-[#9CA3AF]">
+                  <label className="text-[12px] font-medium text-[#94A3B8]">
                     Password
                   </label>
                   <input
@@ -304,14 +366,14 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="w-full rounded-lg border border-[#1E222B] bg-[#0B0D11] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#4B5260] focus:border-[#4B5563] focus:bg-[#0D1015] focus:outline-none transition-all"
+                    className="w-full rounded-lg border border-white/10 bg-[#090C12] px-3.5 py-2.5 text-[13.5px] text-white placeholder-[#64748B] focus:border-white/25 focus:outline-none transition-all"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="group w-full mt-1 flex items-center justify-center gap-2 rounded-lg bg-[#E8EAEE] hover:bg-white active:scale-[0.99] text-[#090A0D] font-medium text-[13.5px] py-2.5 transition-all disabled:opacity-50 cursor-pointer"
+                  className="group w-full mt-1 flex items-center justify-center gap-2 rounded-lg bg-[#F1F5F9] hover:bg-white active:scale-[0.99] text-[#090C12] font-medium text-[13.5px] py-2.5 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {loading
                     ? "Verifying..."
