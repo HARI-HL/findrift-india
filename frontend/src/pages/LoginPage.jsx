@@ -86,6 +86,11 @@ export default function LoginPage() {
     el.style.setProperty("--spot-y", `${y.toFixed(1)}%`);
   }
 
+    useEffect(() => {
+    // Wake Render + Neon in the background before the user clicks Sign In
+    fetch("${import.meta.env.VITE_API_URL || 'https://findrift-backend.onrender.com'}/api/nifty").catch(() => {});
+  }, []);
+
   async function handleEmailSubmit(e) {
     e.preventDefault();
     setError("");
@@ -392,3 +397,4 @@ export default function LoginPage() {
     </div>
   );
 }
+
