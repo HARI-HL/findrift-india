@@ -203,10 +203,7 @@ def overview():
                     COUNT(*) AS total_headlines,
                     COUNT(*) FILTER (WHERE has_indian_jargon AND gold_label IS NOT NULL) AS jargon_headlines,
                     COUNT(*) FILTER (WHERE gold_label IS NOT NULL) AS audited_headlines,
-                    COUNT(*) FILTER (WHERE gold_label IS NOT NULL AND base_label = gold_label) AS base_correct,
-                    COUNT(*) FILTER (WHERE adapted_label IS NOT NULL) AS adapted_scored,
-                    COUNT(*) FILTER (WHERE gold_label IS NOT NULL AND adapted_label = gold_label) AS adapted_correct,
-                    COUNT(*) FILTER (WHERE adapted_label IS NOT NULL AND base_label <> adapted_label) AS model_disagreements
+                    COUNT(*) FILTER (WHERE gold_label IS NOT NULL AND base_label = gold_label) AS base_correct
                 FROM headlines;
                 '''
             )
@@ -216,19 +213,14 @@ def overview():
 
     audited = stats["audited_headlines"] or 0
     base_acc = round(stats["base_correct"] / audited, 4) if audited else None
-    adapted_acc = (
-        round(stats["adapted_correct"] / audited, 4)
-        if audited and stats["adapted_scored"] > 0
-        else None
-    )
-
     return jsonify({
         "total_headlines": stats["total_headlines"],
         "jargon_headlines": stats["jargon_headlines"],
         "audited_headlines": audited,
         "base_accuracy": base_acc,
-        "adapted_accuracy": adapted_acc,
-        "model_disagreements": stats["model_disagreements"],
+        # Legacy API keys retained for compatibility; v1 regex results are invalid.
+        "adapted_accuracy": None,
+        "model_disagreements": None,
         "nifty_trading_days": nifty_stats["trading_days"],
     })
 
@@ -244,7 +236,7 @@ def get_headlines():
     if jargon_only:
         clauses.append("has_indian_jargon = TRUE")
     if disagreements_only:
-        clauses.append("((adapted_label IS NOT NULL AND base_label <> adapted_label) OR (gold_label IS NOT NULL AND base_label <> gold_label))")
+        clauses.append("(gold_label IS NOT NULL AND base_label <> gold_label)")
 
     where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     params.append(limit)
@@ -256,7 +248,8 @@ def get_headlines():
                 SELECT id, source, title, link, published_at,
                        has_indian_jargon, gold_label,
                        base_label, base_conf,
-                       adapted_label, adapted_conf, created_at
+                       NULL::varchar AS adapted_label,
+                       NULL::double precision AS adapted_conf, created_at
                 FROM headlines
                 {where_sql}
                 ORDER BY id DESC
@@ -347,7 +340,8 @@ def list_flags():
         with conn.cursor() as cur:
             cur.execute(
                 '''
-                SELECT f.id, f.headline_id, h.title, h.base_label, h.adapted_label,
+                SELECT f.id, f.headline_id, h.title, h.base_label,
+                       NULL::varchar AS adapted_label,
                        f.suggested_label, f.notes, u.email AS flagged_by, f.created_at
                 FROM drift_flags f
                 JOIN headlines h ON h.id = f.headline_id

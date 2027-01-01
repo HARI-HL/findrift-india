@@ -16,3 +16,18 @@
 - **What we did:** Silver-labeled 196 headlines via Indian rubric; ran 60-row blind dual-annotation (30 jargon + 30 general); adjudicated 24 disagreements; froze train/val/gold_test splits.
 - **Key Numbers / Output:** Raw agreement 36/60 (60.0%), Cohen Kappa = 0.3885; Silver-vs-Gold accuracy = 66.7% on 60 audit rows. Splits: 108 train / 28 val / 60 gold_test.
 - **Saved Artifacts:** ml/make_audit_slice.py, ml/compute_kappa.py, ml/freeze_splits.py, data/gold_test.csv
+# FinDrift India - Experiment Log
+
+## 2027-01-02 - Step 0
+- Preserved v1 on GitHub.
+- Created v2 branch.
+- Retracted invalid regex-based accuracy claims.
+- Corrected frontend and backend.
+- Frontend build passed.
+- Resolved local database connectivity failure.
+- Verified adapted API values return null.
+- Verified local email and production Google login.
+- Local dotenv formatting warning remains.
+- Deployment pending.
+- No model training performed.
+- Retracted 61.7% accuracy and +11.7-point improvement because regex rules mirrored evaluation headlines and were not a fine-tuned model.

@@ -119,13 +119,14 @@ export default function OverviewPage() {
     ? (jargonRows.filter((h) => h.base_label === h.gold_label).length /
         jargonRows.length) *
       100
-    : 0;
+    : null;
   const stdAcc = stdRows.length
     ? (stdRows.filter((h) => h.base_label === h.gold_label).length /
         stdRows.length) *
       100
-    : 0;
-  const driftGap = Math.max(0, stdAcc - jargonAcc);
+    : null;
+  const driftGap =
+    stdAcc != null && jargonAcc != null ? stdAcc - jargonAcc : null;
 
   const disagreements = useMemo(
     () =>
@@ -144,12 +145,6 @@ export default function OverviewPage() {
 
   const baseAccPct =
     overview?.base_accuracy != null ? overview.base_accuracy * 100 : null;
-  const adaptedAccPct =
-    overview?.adapted_accuracy != null ? overview.adapted_accuracy * 100 : null;
-  const accuracyDelta =
-    baseAccPct != null && adaptedAccPct != null
-      ? adaptedAccPct - baseAccPct
-      : null;
 
   const latestClose = prices.length > 0 ? prices[prices.length - 1] : null;
   const prevClose = prices.length > 1 ? prices[prices.length - 2] : null;
@@ -184,7 +179,7 @@ export default function OverviewPage() {
                 Market &amp; Sentiment Drift Overview
               </h1>
               <span
-                title="Domain Drift = Base AI misreading Indian market idioms like SEBI, FII/DII, or promoter pledge."
+                title="This study investigates whether financial language, news relevance and labeling differences affect model performance."
                 className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/15 text-[11px] font-mono text-[#94A3B8] cursor-help"
               >
                 ?
@@ -197,8 +192,8 @@ export default function OverviewPage() {
           </div>
           {overview && (
             <div className="font-mono-num text-[11px] sm:text-[11.5px] text-[#94A3B8] border border-white/10 bg-[#111622] px-3 py-1.5 rounded-md self-start sm:self-auto">
-              {overview.nifty_trading_days} Trading Days · Live
-              {latestClose?.fullDate ? ` · Synced ${latestClose.fullDate}` : ""}
+              {overview.nifty_trading_days} Trading Days
+              {latestClose?.fullDate ? ` · Latest close ${latestClose.fullDate}` : ""}
             </div>
           )}
         </div>
@@ -223,46 +218,44 @@ export default function OverviewPage() {
               <StatCell
                 index="01"
                 label="Audited"
-                value={overview?.audited_headlines ?? 0}
-                sub="Gold test headlines"
+                value={overview?.audited_headlines ?? "—"}
+                sub="Existing human-labeled headlines"
               />
               <StatCell
                 index="02"
                 label="Base FinBERT"
                 value={baseAccPct != null ? `${baseAccPct.toFixed(1)}%` : "—"}
-                sub="Overall accuracy"
+                sub="Preliminary audit accuracy"
               />
               <StatCell
                 index="03"
-                label="Adapted"
-                value={
-                  adaptedAccPct != null
-                    ? `${adaptedAccPct.toFixed(1)}%`
-                    : "Pending"
-                }
-                sub="Domain-tuned model"
-                badge={
-                  accuracyDelta != null
-                    ? `${accuracyDelta >= 0 ? "+" : ""}${accuracyDelta.toFixed(1)} pts`
-                    : null
-                }
+                label="Research Status"
+                value="Pending"
+                sub="No validated tuned-model result"
               />
               <StatCell
                 index="04"
                 label="Jargon Slice"
-                value={overview?.jargon_headlines ?? 0}
+                value={overview?.jargon_headlines ?? "—"}
                 sub="Indian market idioms"
               />
               <StatCell
                 index="05"
                 label="Disagreements"
                 value={totalDisagreements}
-                sub="Base vs. human gold"
+                sub="Base vs. human labels (loaded rows)"
                 className="sm:col-span-2 lg:col-span-1"
               />
             </div>
 
-            {/* Chart + Drift Attribution */}
+            <p className="text-[12px] text-[#94A3B8] leading-relaxed">
+              Preliminary v1 audit: 60 headlines, weak annotator agreement
+              (kappa 0.39), and some irrelevant news. The existing audit is not
+              a validated benchmark; the jargon comparisons below use only
+              loaded rows. No improvement from fine-tuning has been established.
+            </p>
+
+            {/* Chart + Descriptive Jargon Comparison */}
             <div
               ref={chartRef}
               className={`grid lg:grid-cols-12 gap-6 reveal ${
@@ -368,10 +361,10 @@ export default function OverviewPage() {
               <div className="lg:col-span-4 fd-card fd-beam-track p-4 sm:p-6 flex flex-col justify-between gap-6">
                 <div>
                   <h2 className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#A1A7B3]">
-                    Model Drift Attribution
+                    Preliminary Jargon Comparison
                   </h2>
                   <p className="text-[12px] text-[#6E7685] mt-0.5">
-                    Baseline accuracy split by jargon presence
+                    Base accuracy by jargon presence (loaded audited rows)
                   </p>
 
                   <div className="space-y-5 mt-6">
@@ -379,13 +372,13 @@ export default function OverviewPage() {
                       <div className="flex justify-between text-[12.5px] mb-1.5">
                         <span className="text-[#D1D5DB]">Indian Jargon Slice</span>
                         <span className="font-mono-num text-amber-400">
-                          {jargonAcc.toFixed(1)}%
+                          {jargonAcc != null ? `${jargonAcc.toFixed(1)}%` : "—"}
                         </span>
                       </div>
                       <div className="h-1.5 w-full bg-[#191D26] rounded-full overflow-hidden">
                         <div
                           className="h-full bg-amber-400/90 rounded-full transition-all duration-700"
-                          style={{ width: `${jargonAcc}%` }}
+                          style={{ width: `${jargonAcc ?? 0}%` }}
                         />
                       </div>
                       <p className="text-[11px] font-mono-num text-[#6E7685] mt-1">
@@ -397,13 +390,13 @@ export default function OverviewPage() {
                       <div className="flex justify-between text-[12.5px] mb-1.5">
                         <span className="text-[#D1D5DB]">Standard Financial</span>
                         <span className="font-mono-num text-white">
-                          {stdAcc.toFixed(1)}%
+                          {stdAcc != null ? `${stdAcc.toFixed(1)}%` : "—"}
                         </span>
                       </div>
                       <div className="h-1.5 w-full bg-[#191D26] rounded-full overflow-hidden">
                         <div
                           className="h-full bg-[#94A3B8] rounded-full transition-all duration-700"
-                          style={{ width: `${stdAcc}%` }}
+                          style={{ width: `${stdAcc ?? 0}%` }}
                         />
                       </div>
                       <p className="text-[11px] font-mono-num text-[#6E7685] mt-1">
@@ -414,14 +407,16 @@ export default function OverviewPage() {
                 </div>
 
                 <div className="pt-4 border-t border-white/10 text-[12px] text-[#94A3B8] leading-relaxed">
-                  Base AI drops{" "}
-                  <span className="font-mono-num text-amber-400 font-medium">
-                    {driftGap.toFixed(1)} pts
-                  </span>{" "}
-                  on Indian market idioms like{" "}
-                  <span className="font-mono text-[#E2E8F0]">SEBI</span>,{" "}
-                  <span className="font-mono text-[#E2E8F0]">FII/DII</span>, and{" "}
-                  <span className="font-mono text-[#E2E8F0]">promoter pledge</span>.
+                  {driftGap != null ? (
+                    <>
+                      Standard minus jargon accuracy: {" "}
+                      <span className="font-mono-num text-amber-400 font-medium">
+                        {driftGap.toFixed(1)} pts
+                      </span>. This descriptive gap does not establish a cause.
+                    </>
+                  ) : (
+                    "Not enough loaded audited rows to compare both groups."
+                  )}
                 </div>
               </div>
             </div>
@@ -435,7 +430,7 @@ export default function OverviewPage() {
             >
               <div className="px-4 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-2">
                 <h2 className="text-[12px] font-mono uppercase tracking-[0.14em] text-[#A1A7B3]">
-                  Recent Audit Disagreements
+                  Preliminary Audit Disagreements
                 </h2>
                 <span className="text-[11.5px] font-mono-num text-[#6E7685] whitespace-nowrap">
                   Showing {disagreements.length} samples
@@ -447,7 +442,7 @@ export default function OverviewPage() {
                     <tr className="border-b border-white/10 text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6E7685]">
                       <th className="py-3 px-4 sm:px-6">Headline</th>
                       <th className="py-3 px-4">Base</th>
-                      <th className="py-3 px-4">Human Gold</th>
+                      <th className="py-3 px-4">Human Label</th>
                       <th className="py-3 px-4 sm:px-6 text-right">Type</th>
                     </tr>
                   </thead>
@@ -485,7 +480,7 @@ export default function OverviewPage() {
                           colSpan={4}
                           className="py-8 text-center text-[13px] text-[#6E7685]"
                         >
-                          No audited disagreements found yet.
+                          No audited disagreements in the loaded rows.
                         </td>
                       </tr>
                     )}

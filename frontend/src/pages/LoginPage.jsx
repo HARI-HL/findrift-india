@@ -8,9 +8,9 @@ import { useAuth } from "../context/AuthContext";
 const DRIFT_WORDS = ["drifts", "diverges", "shifts", "misreads"];
 
 const SIGNAL_FEED = [
-  { ticker: "RELIANCE.NS", note: "FII flow vs. baseline tone", tag: "Jargon" },
-  { ticker: "HDFCBANK.NS", note: "Base 50.0% -> Adapted 61.7%", tag: "Drift" },
-  { ticker: "NIFTY 50", note: "Neon DB audit sync active", tag: "Corpus" },
+  { ticker: "FII/DII", note: "Topic planned for error analysis", tag: "Research" },
+  { ticker: "FinBERT", note: "Preliminary v1 sentiment audit", tag: "Drift" },
+  { ticker: "FinDrift", note: "Indian equity news research", tag: "Corpus" },
 ];
 
 function RotatingWord({ words }) {
@@ -191,7 +191,7 @@ export default function LoginPage() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
           </span>
           <span className="hidden sm:inline">Nifty 50 · Sentiment Drift</span>
-          <span className="sm:hidden">Live</span>
+          <span className="sm:hidden">Research</span>
         </div>
       </header>
 
@@ -228,7 +228,7 @@ export default function LoginPage() {
                   60
                 </div>
                 <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
-                  Audited headlines
+                  v1 audited headlines
                 </div>
               </div>
               <div>
@@ -236,28 +236,32 @@ export default function LoginPage() {
                   50.0%
                 </div>
                 <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
-                  Base accuracy
+                  Preliminary base accuracy
                 </div>
               </div>
               <div>
-                <div className="font-mono-num text-xl sm:text-[26px] font-medium text-emerald-400 tracking-tight">
-                  +11.7
+                <div className="font-mono-num text-xl sm:text-[26px] font-medium text-amber-300 tracking-tight">
+                  0.39
                 </div>
                 <div className="text-[11px] sm:text-[12px] text-[#64748B] mt-1">
-                  Adapted pts gain
+                  Label agreement (kappa)
                 </div>
               </div>
             </div>
+
+            <p className="text-[12px] text-[#94A3B8] max-w-lg">
+              Preliminary v1 audit only: small sample, weak label agreement and some irrelevant headlines. Results are not a validated benchmark.
+            </p>
 
             {/* Quiet Capability Strip */}
             <div className="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#64748B] animate-fade-up delay-300">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-amber-400/80" />
-                SEBI &amp; FII/DII jargon tracking
+                SEBI &amp; FII/DII research
               </span>
               <span className="flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#94A3B8]" />
-                Base vs. Adapted audit
+                Base FinBERT audit
               </span>
               <span className="flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-emerald-400/80" />
