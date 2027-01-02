@@ -24,3 +24,7 @@ frontend/dist/
 # OS / IDE
 .DS_Store
 .vscode/
+
+# FinDrift research datasets and original notebook
+/research/data/
+/research/FinDrift_SEntFiN_Training.ipynb
