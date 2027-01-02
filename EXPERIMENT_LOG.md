@@ -31,3 +31,12 @@
 - Deployment pending.
 - No model training performed.
 - Retracted 61.7% accuracy and +11.7-point improvement because regex rules mirrored evaluation headlines and were not a fine-tuned model.
+
+### Step 0 - Final verification
+- Production commit: 84a5331.
+- Render and Vercel deployments successful.
+- Live API adapted accuracy returns null.
+- Invalid performance claims removed.
+- Production Google login verified.
+- Step 0 completed: 2/2 pass marks.
+- No new model training performed.
