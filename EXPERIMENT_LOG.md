@@ -312,3 +312,51 @@ Six independent retraining runs verified.
 Detected cross-split story candidates quarantined.
 Original datasets and checkpoints preserved.
 No test performance evaluated.
+
+## Approved Specification Amendments - 2027-01-02
+
+Effective before Step 2.
+
+1. Publication target:
+   Target an IEEE conference in India.
+   Acceptance and novelty are not assumed.
+
+2. Revised topic groups:
+   - Earnings
+   - Deals and flows
+   - Regulatory, promoter and governance
+   - Other
+
+3. Annotation agreement:
+   Cohen's kappa target increased from 0.70 to 0.75.
+   Measure agreement before adjudication.
+
+4. Temporal contamination prevention:
+   Sealed test headlines must postdate the comparison
+   LLM's documented training cutoff.
+   Verify and record the model version and cutoff before
+   selecting the test period.
+   A later publication date reduces contamination risk
+   but does not independently prove contamination absence.
+
+5. Dataset publication:
+   Release source links and sentiment labels.
+   Release headline text only where explicitly permitted.
+
+6. Sealed test protection:
+   Never train, fine-tune, adapt, calibrate or tune
+   hyperparameters using the sealed test set.
+
+7. No rule-based sentiment post-processing:
+   No keyword overrides, prediction corrections or
+   handcrafted sentiment rules after model inference.
+   Relevance filtering remains a separate operation.
+
+Research integrity:
+- Report actual results regardless of performance.
+- Preserve original and revised experimental records.
+- No accuracy-driven deviations from the specification.
+- Primary contribution remains the pre-adaptation
+  topic-wise sentiment error map.
+
+All other original specification requirements remain unchanged.
